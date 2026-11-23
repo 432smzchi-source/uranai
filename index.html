@@ -1255,6 +1255,226 @@ function kigakuAdviceCard(H,M,ty,tm,td){
     +["年運","月運","日運","三盤総合"].map((t,i)=>'<button type="button" class="ktabbtn" data-i="'+i+'" onclick="kigakuTab('+i+')" style="flex:1;padding:8px 4px;border:1px solid #b9aed0;border-radius:8px;background:'+(i===0?"#6b5b95":"#f4f1fa")+';color:'+(i===0?"#fff":"#5a4a7a")+';font-size:.9rem;cursor:pointer">'+t+'</button>').join("")+'</div>'
     +scales.map((s,i)=>panel(s,i)).join("")+sanban+'</div>';
 }
+/* ===== 四柱推命の鑑定文（今年と月の流れ・テーマ別の相談）2026-11-23 追加 =====
+   ①index.html 固有の機能（他アプリへの横展開は不要）。既存の計算エンジン（dayIdx・monthBranchAndYear・
+   yearIdx・monthIdx・tsuhen・juniun・termDay・branchRels・voidBranches・daiun・kiunDays・kiunAge）だけを使う。
+   五行の数は四柱（時刻不明なら三柱）の天干・地支8（6）文字で数える（蔵干は含めない）。
+   日主の強さ（身強・身弱）は「比劫＋印の文字数」を目安に判定（月支は2倍で数える）。 */
+const SC_EL=["木","火","土","金","水"];
+const SC_GRP=["比劫","食傷","財","官","印"];
+const SC_GRP_DESC={"比劫":"自分と同じ気","食傷":"自分が生み出す気","財":"自分が動かす気","官":"自分を律する気","印":"自分を生んでくれる気"};
+const SC_GRP_GOOD={"比劫":"自立・仲間との協力","食傷":"表現・創作・楽しみ","財":"お金・成果・実務","官":"仕事の責任・立場・評価","印":"学び・人からの助け・蓄え"};
+const SC_GRP_SHORT={"比劫":"仲間・自立","食傷":"表現・創作","財":"お金・成果","官":"責任や立場","印":"学び・助け"};
+const SC_TSU_GRP={"比肩":"比劫","劫財":"比劫","食神":"食傷","傷官":"食傷","偏財":"財","正財":"財","偏官":"官","正官":"官","偏印":"印","印綬":"印"};
+const SC_TSU_NAME=function(t){return t==="印綬"?"印綬（正印）":t;};
+const SC_TSU_SHORT={"比肩":"自分のペースで進む星","劫財":"仲間と競い分け合う星","食神":"のびのび表現する星","傷官":"鋭い感性と言葉の星","偏財":"人とお金が動く星","正財":"コツコツ積み上げる星","偏官":"すばやく動き挑む星","正官":"きちんと評価される星","偏印":"ひらめきと独自の学びの星","印綬":"学び・資格・教える星"};
+const SC_TYPE={"木":"まっすぐ伸びていくタイプ","火":"情熱で周りを照らすタイプ","土":"しっかり蓄えるタイプ","金":"筋を通して決断するタイプ","水":"柔らかく知恵をめぐらすタイプ"};
+const SC_STAGE={"長生":"伸び始める","沐浴":"気持ちが揺れやすい","冠帯":"勢いが出てくる","臨官":"安定して力が出る","帝旺":"エネルギーが最も強い","衰":"落ち着いてくる","病":"無理がきかない","死":"静かに考える","墓":"ためこむ・内にこもる","絶":"切り替わる","胎":"新しい芽が宿る","養":"人に育てられる"};
+const SC_STRONG_STAGE=["長生","冠帯","臨官","帝旺"];
+const SC_MONTH_TXT={"比肩":"自分のペースで進めやすい月。頑固になりやすいので、人の意見も一度聞いて。","劫財":"人との分け合いや出費が出やすいので、無理な約束は控えめに。","食神":"気持ちが軽くなり、楽しみや創作が進みやすい月。","傷官":"感性が鋭くなる月。言葉がきつくなりやすいので、言い方に注意。","偏財":"人やお金の動きが活発になる月。チャンスは広く拾えるが、使いすぎに注意。","正財":"コツコツ積み上げたことが形になりやすい月。お金の管理に向く。","偏官":"急な用事や頼まれごとが増える月。動きは速いが、疲れをためないように。","正官":"きちんと評価されやすい月。約束やルールを守ると信頼が増す。","偏印":"ひらめきや新しい学びに向く月。気が散りやすいので一つに絞って。","印綬":"学び・資格・書類ごとに向く月。人からの助けも得やすい。"};
+const SC_SANGOU_EL=[[8,0,4,"水"],[11,3,7,"木"],[2,6,10,"火"],[5,9,1,"金"]];
+function scElIdx(e){return SC_EL.indexOf(e);}
+function scGroupOf(dayEl,e){return SC_GRP[(scElIdx(e)-scElIdx(dayEl)+5)%5];}
+function scSangouEl(a,b){for(const t of SC_SANGOU_EL){if(t.slice(0,3).includes(a)&&t.slice(0,3).includes(b))return t[3];}return null;}
+function scToday(){return (typeof window!=="undefined"&&window._scTodayOverride)?new Date(window._scTodayOverride):new Date();}
+/* 命式の基本情報（五行の数・強さ） */
+function scBase(r){
+  const cols=[["年",r.year],["月",r.month],["日",r.day]];if(r.hour)cols.push(["時",r.hour]);
+  const cnt={"木":0,"火":0,"土":0,"金":0,"水":0};
+  cols.forEach(c=>{cnt[ELEM_STEM[c[1].stem]]++;cnt[ELEM_BRANCH[c[1].branch]]++;});
+  const dayEl=ELEM_STEM[r.day.stem];
+  let sup=0,tot=0;
+  cols.forEach(c=>{[[ELEM_STEM[c[1].stem],1],[ELEM_BRANCH[c[1].branch],c[0]==="月"?2:1]].forEach(x=>{tot+=x[1];const g=scGroupOf(dayEl,x[0]);if(g==="比劫"||g==="印")sup+=x[1];});});
+  const ratio=sup/tot;const strength=ratio>=0.55?"強":(ratio<=0.4?"弱":"中");
+  return {cols,cnt,dayEl,strength,sup,tot};}
+/* 運の干支と命式の地支の関係（冲・合・半合・刑・伏吟・天中殺） */
+function scRels(b,st,base,tcsV){const out=[];
+  base.cols.forEach(c=>{const nb=c[1].branch;const rs=branchRels(b,nb);
+    if(b===nb&&st===c[1].stem){out.push({t:"伏吟",p:c[0],nb,k:c[1].k});return;}
+    if(rs.includes("冲"))out.push({t:"冲",p:c[0],nb});
+    else if(rs.includes("刑"))out.push({t:"刑",p:c[0],nb});
+    if(rs.includes("合"))out.push({t:"合",p:c[0],nb});
+    if(rs.includes("三合"))out.push({t:"半合",p:c[0],nb,el:scSangouEl(b,nb)});});
+  if(tcsV&&(b===tcsV[0]||b===tcsV[1]))out.push({t:"天中殺"});
+  const merged=[];out.forEach(x=>{const f=merged.find(z=>z.t===x.t&&z.nb===x.nb&&x.t!=="伏吟"&&x.t!=="天中殺");if(f)f.p+="・"+x.p;else merged.push(Object.assign({},x));});
+  return merged;}
+function scRelText(b,x,dayEl,short){const B=BRANCHES[b],N=BRANCHES[x.nb];const q=t=>short?"":"（"+t+"）";
+  if(x.t==="伏吟")return x.p+"柱と同じ"+x.k+"が重なる"+q("見直し・原点回帰の時期");
+  if(x.t==="冲")return B+"と命式の"+N+"（"+x.p+"柱）が冲"+q("環境・立場が動きやすい");
+  if(x.t==="刑")return B+"と命式の"+N+"（"+x.p+"柱）が刑"+q("慣れるまで摩擦や疲れが出やすい");
+  if(x.t==="合")return B+"と命式の"+N+"（"+x.p+"柱）が支合"+q("人との結びつき・まとまり");
+  if(x.t==="半合")return B+"と命式の"+N+"（"+x.p+"柱）が半合して"+x.el+"の働きが強まる（"+x.el+"＝"+scGroupOf(dayEl,x.el)+"）";
+  if(x.t==="天中殺")return "天中殺にあたる"+q("新しく始めるより、整える・学ぶに向く");return "";}
+/* 大運（今の年齢） */
+function scDaiunNow(r,y,m,d,ageAt){const k0=kiunAge(kiunDays(y,m,d,r.daiun.forward));let cur=null;
+  r.daiun.runs.forEach((rn,i)=>{const st=i===0?0:k0+10*(i-1),en=k0+10*i-1;if(ageAt>=st&&ageAt<=en)cur={rn,st,en};});return cur;}
+function scAge(y,m,d,Y,M,D){return Y-y-((M<m||(M===m&&D<d))?1:0);}
+/* 節月の一覧（solarYear の寅月〜丑月） */
+function scMonths(sy){const ys=yearIdx(sy)%10;return SETSU.map((s,i)=>{const calY=s[1]===1?sy+1:sy;const day=termDay(calY,s[0]);const idx=monthIdx(ys,s[2]);
+  return {i,name:s[0],branch:BRANCHES.indexOf(s[2]),stem:idx%10,k:kanshi(idx),y:calY,m:s[1],d:day};});}
+function scNextStart(sy,i){const ms=scMonths(sy);if(i<11)return ms[i+1];const n=scMonths(sy+1);return n[0];}
+function scEndStr(sy,i){const n=scNextStart(sy,i);const e=new Date(n.y,n.m-1,n.d-1);return (e.getMonth()+1)+"月"+e.getDate()+"日";}
+/* 年のまとめ文 */
+function scYearSummary(g,strength){
+  const T={"印":{"強":"攻める年ではなく、学んで蓄えて、人に恵まれる年","中":"学びと人の助けを素直に活かせる年","弱":"人の助けを受けて、力をためられる年"},
+    "比劫":{"強":"自分の力が強く出すぎやすい年。張り合わず、仲間と分け合う年","中":"仲間と力を合わせて進む年","弱":"仲間に支えられ、自信が戻る年"},
+    "食傷":{"強":"ためてきた力を外に出して、表現や創作が実る年","中":"表現や創作が実りやすい年","弱":"やりたいことは多いが、配分を考えて楽しむ年"},
+    "財":{"強":"動いた分が成果やお金になりやすい年","中":"動いた分が成果になりやすい年","弱":"実務が増える年。手を広げすぎず堅実に"},
+    "官":{"強":"責任ある役目で力を発揮できる年","中":"きちんと評価され、立場が整う年","弱":"立場の重さを感じやすい年。無理をせず周りに頼る年"}};
+  return T[g][strength];}
+function scStrengthLine(g,yEl,base){const de=base.dayEl;
+  if(base.strength==="強"){if(g==="印"||g==="比劫")return "ただ、もともと自分の気（"+de+"）が強い命式に"+yEl+"の気が重なるので、"+de+"がさらに強くなる。「抱え込みやすい・頑張りすぎる・考えが固まる」出方をしやすい。";
+    return "もともと自分の気（"+de+"）が強い命式なので、この"+g+"の気はちょうどよい出口になる。力を外に向けやすい。";}
+  if(base.strength==="弱"){if(g==="印"||g==="比劫")return "自分の気（"+de+"）が弱めの命式なので、この気は支えになる。無理なく力が出やすい。";
+    return "自分の気（"+de+"）が弱めの命式に"+g+"の気が来るので、やることが増えて疲れやすい。ペース配分が大事。";}
+  return "命式の強さは中くらいなので、"+g+"の良さが素直に出やすい。";}
+/* 鑑定カード本体 */
+function shichuCard(r,y,m,d,male){
+  const base=scBase(r);const de=base.dayEl;const tcsV=voidBranches(r.dayStem,r.day.branch);
+  const T=scToday();const TY=T.getFullYear(),TM=T.getMonth()+1,TD=T.getDate();
+  const nowMB=monthBranchAndYear(TY,TM,TD);const SY=nowMB.solarYear;const yi=yearIdx(SY);const ys=yi%10,yb=yi%12;
+  const age=scAge(y,m,d,TY,TM,TD);const dn=scDaiunNow(r,y,m,d,age);
+  const p=s=>'<p style="margin:6px 0;line-height:1.75">'+s+'</p>';
+  let h='<div class="card" style="border-left:4px solid #8a5a2b"><h2>四柱推命の鑑定（今年と月の流れ）</h2>'
+    +'<p class="muted">'+TY+'/'+TM+'/'+TD+'（今日）時点。四柱推命の通変星・十二運と、運の干支と命式の地支の関係（冲・合・半合・刑）から文章にしています。</p>';
+  // ── 命式
+  const pil=[["年柱",r.year],["月柱",r.month],["日柱",r.day]];if(r.hour)pil.push(["時柱",r.hour]);
+  const mx=SC_EL.reduce((a,e)=>base.cnt[e]>base.cnt[a]?e:a,"木");const missing=SC_EL.filter(e=>base.cnt[e]===0);
+  let mtxt="日主は"+STEMS[r.dayStem]+"（"+de+"）。";
+  if(base.cnt[mx]>=3)mtxt+=mx+"が"+base.cnt[mx]+"つと厚く、"+SC_TYPE[mx]+"の命式。";else mtxt+="五行のバランスが比較的とれた命式。";
+  if(missing.length)mtxt+=missing.join("・")+"が1つもないのが特徴。";
+  mtxt+='<span class="muted" style="font-size:.82rem">（日主の強さの目安：'+(base.strength==="強"?"身強＝自分の力が強いタイプ":base.strength==="弱"?"身弱＝周りの支えで伸びるタイプ":"中和＝強さが中くらい")+'）</span>';
+  h+='<h3 style="font-size:1rem;margin:12px 0 4px">命式</h3>'
+    +p(pil.map(c=>c[0]+' <b class="kanshi">'+c[1].k+'</b>').join(' ／ ')+(r.hour?'':'<span class="muted" style="font-size:.8rem">（時刻不明のため三柱）</span>'))
+    +p(mtxt)
+    +p('五行：'+SC_EL.map(e=>'<span style="color:'+ELEM_COLOR[e]+'">'+e+base.cnt[e]+'</span>').join('　'))
+    +p('九星の本命星は'+STAR[r.honmei]+'。')
+    +(dn&&dn.st>0?p('大運は'+dn.st+'歳から'+dn.rn.kanshi+'（'+SC_TSU_NAME(tsuhen(r.dayStem,dn.rn.stem))+'）。<span class="muted" style="font-size:.8rem">（'+dn.st+'〜'+dn.en+'歳・現在'+age+'歳）</span>'):p('現在は立運前（大運が始まる前）。'));
+  // ── 今年
+  const yTsu=tsuhen(r.dayStem,ys);const yG=SC_TSU_GRP[yTsu];const ySEl=ELEM_STEM[ys],yBEl=ELEM_BRANCH[yb];const yBG=scGroupOf(de,yBEl);
+  h+='<h3 style="font-size:1rem;margin:14px 0 4px">今年（'+kanshi(yi)+'年）の流れ</h3>';
+  let l1;
+  if(yG===yBG)l1="今年は「"+yG+"」の年（"+SC_TSU_NAME(yTsu)+"）。"+STEMS[ys]+(ySEl===yBEl?"も"+BRANCHES[yb]+"も、"+SC_GRP_DESC[yG].replace(/気$/,"")+ySEl+"の気で、":"も"+BRANCHES[yb]+"も"+SC_GRP_DESC[yG]+"で、")+SC_GRP_GOOD[yG]+"に向く年。";
+  else l1="今年は天干の"+STEMS[ys]+"が「"+SC_TSU_NAME(yTsu)+"」（"+SC_GRP_SHORT[yG]+"）、地支の"+BRANCHES[yb]+"は"+yBEl+"の気で「"+yBG+"」（"+SC_GRP_SHORT[yBG]+"）。"+SC_GRP_GOOD[yG]+"と、"+SC_GRP_GOOD[yBG]+"が重なる年。";
+  h+=p(l1);
+  const yUn=juniun(r.dayStem,yb);
+  let l2=scStrengthLine(yG,ySEl,base);
+  l2+=(SC_STRONG_STAGE.includes(yUn)?"エネルギーは強い年":"エネルギーは落ち着いた年")+"（"+BRANCHES[yb]+"は"+STEMS[r.dayStem]+"の"+yUn+"＝"+SC_STAGE[yUn]+"）。";
+  const yRel=scRels(yb,ys,base,tcsV);
+  if(yRel.length)l2+=yRel.map(x=>scRelText(yb,x,de)).join("。")+"。";
+  h+=p(l2);
+  if(dn&&dn.st>0){const dTsu=tsuhen(r.dayStem,dn.rn.stem);const dEls=[ELEM_STEM[dn.rn.stem],ELEM_BRANCH[dn.rn.branch]];const newEl=[...new Set(dEls.filter(e=>base.cnt[e]===0))];
+    let l3="土台の大運は"+dn.rn.kanshi+"で、"+SC_TSU_NAME(dTsu)+"（"+SC_TSU_SHORT[dTsu]+"）";
+    l3+=newEl.length?"に、命式にない"+newEl.join("・")+"が入ってくる10年。"+newEl.map(e=>e+"は"+scGroupOf(de,e)+"（"+SC_GRP_SHORT[scGroupOf(de,e)]+"）にあたり、運を通して不足が補われる").join("。")+"。":"の10年。";
+    l3+=TSU_INFO[dTsu];h+=p(l3);}
+  h+=p('<b>まとめ：今年は「'+scYearSummary(yG,base.strength)+'」。</b>');
+  // ── 残りの月
+  const ms=scMonths(SY);const ci=ms.findIndex(x=>x.branch===BRANCHES.indexOf(nowMB.branch));
+  h+='<h3 style="font-size:1rem;margin:14px 0 4px">残りの月の流れ</h3><ul style="margin:4px 0 0 1.1em;padding:0;line-height:1.75">';
+  for(let i=ci;i<12;i++){const mo=ms[i];const tsu=tsuhen(r.dayStem,mo.stem);const bEl=ELEM_BRANCH[mo.branch];const bG=scGroupOf(de,bEl);
+    const range=i===ci?"〜"+scEndStr(SY,i)+"頃":mo.m+"月"+mo.d+"日頃〜";
+    let t=SC_TSU_NAME(tsu)+"の月。"+SC_MONTH_TXT[tsu];
+    if(bG!==SC_TSU_GRP[tsu])t+="地支の"+BRANCHES[mo.branch]+"は"+bEl+"の気（"+bG+"＝"+SC_GRP_SHORT[bG]+"）も巡る。";
+    const rl=scRels(mo.branch,mo.stem,base,tcsV);if(rl.length)t+=rl.map(x=>scRelText(mo.branch,x,de)).join("。")+"。";
+    h+='<li style="margin:4px 0"><b>'+BRANCHES[mo.branch]+'月（'+mo.k+'・'+range+'）</b>：'+t+'</li>';}
+  const nyi=yearIdx(SY+1);const nTsu=tsuhen(r.dayStem,nyi%10);const nG=SC_TSU_GRP[nTsu];const ris=termDay(SY+1,"立春");
+  let nt=(nG===yG?"引き続き「"+nG+"」の年":"「"+nG+"」の年")+"（"+SC_TSU_NAME(nTsu)+"）。";
+  if(nG===yG&&ys%2===0&&nyi%2===1)nt+="今年より少し柔らかく出る。";if(nG===yG&&ys%2===1&&nyi%2===0)nt+="今年より勢いが出る。";
+  nt+=scYearSummary(nG,base.strength)+"。";const nRel=scRels(nyi%12,nyi%10,base,tcsV);if(nRel.length)nt+=nRel.map(x=>scRelText(nyi%12,x,de)).join("。")+"。";
+  h+='<li style="margin:4px 0"><b>立春（2月'+ris+'日頃）から'+kanshi(nyi)+'年</b>：'+nt+'</li></ul>';
+  // ── 相談
+  const n1=new Date(TY,TM,1),n3=new Date(TY,TM+2,1);
+  const opt=Object.keys(SC_THEME).map(k=>'<option value="'+k+'">'+SC_THEME[k].name+'</option>').join('');
+  const inp='padding:7px;border:1px solid var(--line);border-radius:8px;font-size:.95rem';
+  h+='<h3 style="font-size:1rem;margin:16px 0 4px">テーマ別の相談（期間を指定）</h3>'
+    +'<div class="row" style="gap:8px;align-items:flex-end">'
+    +'<div class="fld"><label>テーマ</label><select id="scTheme" style="'+inp+'">'+opt+'</select></div>'
+    +'<div class="fld"><label>開始（年・月）</label><div style="display:flex;gap:4px"><input type="number" id="scY1" value="'+n1.getFullYear()+'" style="width:5.2em;'+inp+'"><input type="number" id="scM1" value="'+(n1.getMonth()+1)+'" min="1" max="12" style="width:3.6em;'+inp+'"></div></div>'
+    +'<div class="fld"><label>終了（年・月）</label><div style="display:flex;gap:4px"><input type="number" id="scY2" value="'+n3.getFullYear()+'" style="width:5.2em;'+inp+'"><input type="number" id="scM2" value="'+(n3.getMonth()+1)+'" min="1" max="12" style="width:3.6em;'+inp+'"></div></div>'
+    +'</div><div class="fld" style="margin-top:8px"><label>相談の見出し（任意。例：常勤講師の話）</label><input type="text" id="scMemo" maxlength="40" style="width:100%;box-sizing:border-box;'+inp+'"></div>'
+    +'<button class="go" type="button" onclick="scConsult()" style="margin-top:10px">この期間を見る</button><div id="scOut"></div>'
+    +'<p class="hint">※文章は通変星・十二運・合冲刑の一般的な意味から自動で組み立てた目安です。大運の切替年齢はこのアプリの起運計算（余り1日切捨て・2日切上げ）によります。時刻を入れると時柱も含めて判定します。</p></div>';
+  window._scCtx={r,y,m,d,male,base,tcsV};
+  return h;}
+/* ===== テーマ別の相談 ===== */
+const SC_STARS=["比肩","劫財","食神","傷官","偏財","正財","偏官","正官","偏印","印綬"];
+const SC_THEME={
+ work:{name:"仕事（就職・転職・復職）",s:[0,-1,1,0,1,1,1,2,0,1],t:["自分の判断で進めやすい。ただ独りよがりにならないように。","競争や人との張り合いが出やすい。条件は先にはっきりさせて。","持っている力を気持ちよく出せる。仕事を楽しめる流れ。","才能は光るが、言葉の行き違いや不満が出やすい。言い方に注意。","人脈と動きから仕事が広がる。話が来やすい。","地道な働きが評価と収入につながる。","急な展開・忙しさがあるが、挑戦の仕事は形になりやすい。","正官は仕事の責任・立場・評価の星。役目を任されやすく、仕事の話は流れに合っている。","ひらめきは冴えるが、腰が落ち着きにくい。専門性を活かす形なら吉。","印綬（正印）は学び・資格・文書・目上の引き立ての星。推薦や声がかかる形の仕事に追い風。"]},
+ teach:{name:"教える仕事・発信",s:[0,0,2,1,0,0,0,1,1,2],t:["自分のやり方を通しやすい。周りとのすり合わせも忘れずに。","仲間と一緒に取り組むと伸びる。張り合いすぎに注意。","食神は「持っているものを人に伝えて喜ばれる」星。教える・発信は本領発揮。","傷官は鋭い表現の星。伝える力は冴えるが、言い方がきつくならないように。","人とのつながりが広がり、教える場や機会が増える。","準備や記録をきちんと積むと実を結ぶ。","忙しさの中で手早くこなす力が出る。体力配分に注意。","立場ある役目として信頼される。きちんとした姿勢が評価される。","独自の工夫や新しい教え方がひらめく。","印綬（正印）は学問・資格・文書・「教える仕事」を象徴する星。教職や指導の話はこの流れに合っている。"]},
+ money:{name:"お金・収入",s:[0,-2,1,0,2,2,0,1,-1,0],t:["収支は自分の管理しだい。大きな動きは少なめ。","劫財は分け合い・出費の星。貸し借りや付き合いの出費に注意。","楽しみが生まれ、そこからお金も回る。","アイデアは出るが、気分で使いやすい。","偏財は動くお金の星。入りも出も大きくなりやすい。チャンスは拾い、使いすぎに注意。","正財は堅実なお金の星。コツコツ貯める・管理するのに向く。","急な出費が出やすい。予備費を持っておくと安心。","安定した収入・きちんとした契約に縁がある。","お金より学びや趣味に向かいやすい。衝動的な出費に注意。","目上の助けや支えはあるが、自分から稼ぐ動きは控えめ。"]},
+ people:{name:"人間関係・職場の人",s:[0,-1,1,-1,1,0,0,1,-1,2],t:["対等な仲間との関係が中心。意地の張り合いに注意。","張り合い・分け合いが起きやすい。距離感を大切に。","なごやかで、人と楽しく過ごせる。","言葉の行き違いが起きやすい。「昔はこうだった」などの言い方に注意。","交友が広がり、新しい縁が生まれやすい。","身近な人と落ち着いた関係を築ける。","はっきり物を言う相手や急な頼みごとが増える。","目上や組織との関係が整う。礼を尽くすと信頼が増す。","一人の時間がほしくなり、誤解されやすい。気持ちは言葉で伝えて。","印綬（正印）は人からの助けの星。目上や周りに恵まれやすい。"]},
+ study:{name:"学び・資格",s:[0,0,1,1,0,0,0,1,2,2],t:["自分のペースで続けると身につく。","仲間と一緒に学ぶと続く。","楽しんで学べる。趣味から深める学びに向く。","鋭い感性が冴え、表現や技術の学びが伸びる。","学びより実践や人付き合いに気が向きやすい。","計画的に積み上げると確実に身につく。","短期集中・挑戦型の学びに向く。","資格や試験など、きちんとした形の学びに向く。","偏印はひらめきと独自の学びの星。専門的・珍しい分野に向く。","印綬（正印）は学問・資格の星。学びに最も向く流れ。"]},
+ health:{name:"健康・体力",s:[0,0,1,-1,0,0,-2,0,-1,1],t:["体力は保ちやすいが、無理を押し通しやすい。","付き合いが増えて疲れやすい。","気持ちがゆるみ、心身ともに休まりやすい。","神経が張りつめやすい。睡眠と気分転換を大切に。","動き回って疲れがたまりやすい。","生活のリズムを整えると安定する。","偏官は無理・急な負荷の星。けがや過労に注意。","規則正しい生活で整う。","考えすぎて眠りが浅くなりやすい。","支えがあり回復しやすい。"]},
+ love:{name:"恋愛・結婚・家庭",s:[0,-1,1,0,1,1,1,1,0,0],t:["自分のペースを大事にしすぎると距離ができる。","ライバルが出やすい・張り合いやすい。","楽しい時間を一緒に過ごせる。","鋭い言葉で傷つけないように。","出会いや交流が広がる。","落ち着いた関係・家庭づくりに向く。","急に縁が動くことがある。","まじめな縁・きちんとした話に向く。","一人の世界に入りやすい。","家族や目上の支えに恵まれる。"]},
+ move:{name:"引っ越し・環境の変化",s:[1,0,1,1,1,0,1,0,1,0],t:["自分で決めて動きやすい。","人に合わせて動くと出費がかさみやすい。","新しい場所を楽しめる。","変化を求めたくなる。勢いだけで決めないように。","動きが活発で、移動・変化に縁がある。","大きく動くより、今の場所を整えるのに向く。","急な変化が起きやすいが、動く力もある。","今の立場を大切にする方が安定しやすい。","思い立って動きたくなる。下調べを十分に。","今の環境で支えを得やすい。"]}
+};
+/* 相手から見た「恋愛」：男性は財、女性は官が配偶者の星 */
+function scThemeScore(theme,tsu,male){let s=SC_THEME[theme].s[SC_STARS.indexOf(tsu)];
+  if(theme==="love"){if(male&&(tsu==="正財"))s=2;if(!male&&(tsu==="正官"))s=2;}return s;}
+function scRelThemeAdj(theme,t){
+  if(t==="冲")return {work:[1,"環境が動く時期。異動・転職・復帰など変化の話は形になりやすい"],move:[1,"環境が動く時期。引っ越しや移動は流れに乗りやすい"],health:[-1,"体調や生活リズムが変わりやすい"],people:[0,"人との距離感が変わりやすい"],love:[0,"関係が動きやすい（進展にも別れにも）"],teach:[1,"環境が動く時期。新しい場・元の場への移動は形になりやすい"],money:[0,"お金の流れが変わりやすい"],study:[0,"学ぶ環境が変わりやすい"]}[theme];
+  if(t==="合"||t==="半合")return {work:[1,"人との結びつき・協力が得やすい"],teach:[1,"周りと協力しやすい"],people:[1,"縁がまとまりやすい"],love:[1,"縁がまとまりやすい"],money:[0,"人を通してお金が動きやすい"],study:[0,"仲間と学びやすい"],health:[0,""],move:[0,"人に誘われて動く縁"]}[theme];
+  if(t==="刑")return {health:[-1,"慣れるまで疲れが出やすい"],people:[-1,"摩擦が起きやすい"],work:[-0.5,"慣れるまで疲れや摩擦が出やすい"],teach:[-0.5,"慣れるまで疲れや摩擦が出やすい"],love:[-0.5,"小さな行き違いに注意"],money:[0,""],study:[0,""],move:[-0.5,"移った先で慣れるまで疲れやすい"]}[theme];
+  if(t==="伏吟")return [0.5,"原点回帰・元の場所に戻る話と縁がある"];
+  if(t==="天中殺")return theme==="study"?[0,"天中殺の時期。学び・充電には向く"]:[-1,"天中殺の時期。新しく始めることは慎重に"];
+  return [0,""];}
+function scConsult(){
+  const C=window._scCtx;const out=document.getElementById("scOut");if(!C||!out)return;
+  const theme=document.getElementById("scTheme").value;const th=SC_THEME[theme];
+  const Y1=+document.getElementById("scY1").value,M1=+document.getElementById("scM1").value,Y2=+document.getElementById("scY2").value,M2=+document.getElementById("scM2").value;
+  const memo=(document.getElementById("scMemo").value||"").replace(/[<>&"']/g,c=>({"<":"＜",">":"＞","&":"＆","\"":"”","'":"’"}[c]));
+  const okYM=(Y,M)=>Number.isInteger(Y)&&Number.isInteger(M)&&Y>=1901&&Y<=2099&&M>=1&&M<=12;
+  if(!okYM(Y1,M1)||!okYM(Y2,M2)){out.innerHTML='<p style="color:#d2342f">開始・終了は1901〜2099年、1〜12月の整数で入れてください。</p>';return;}
+  const span=(Y2-Y1)*12+(M2-M1);if(span<0){out.innerHTML='<p style="color:#d2342f">終了は開始と同じか、それより後の月にしてください。</p>';return;}
+  if(span>23){out.innerHTML='<p style="color:#d2342f">期間は24か月までにしてください。</p>';return;}
+  const r=C.r,base=C.base,de=base.dayEl,tcsV=C.tcsV;
+  // 期間内の節月（各月15日で判定）
+  const list=[];const seen={};
+  for(let k=0;k<=span;k++){const dt=new Date(Y1,M1-1+k,15);const mb=monthBranchAndYear(dt.getFullYear(),dt.getMonth()+1,15);const key=mb.solarYear+"-"+mb.branch;if(seen[key])continue;seen[key]=1;
+    const ms=scMonths(mb.solarYear);const mo=ms.find(x=>x.branch===BRANCHES.indexOf(mb.branch));list.push({sy:mb.solarYear,mo});}
+  const years=[...new Set(list.map(x=>x.sy))];
+  const reasons=[],cautions=[];let score=0;
+  // 1) 年
+  years.forEach(sy=>{const yi=yearIdx(sy);const tsu=tsuhen(r.dayStem,yi%10);const s=scThemeScore(theme,tsu,C.male);score+=2*s/years.length;
+    let t=sy+"年（"+kanshi(yi)+"年・立春から）は「"+SC_TSU_NAME(tsu)+"」の年。"+th.t[SC_STARS.indexOf(tsu)];
+    const rl=scRels(yi%12,yi%10,base,tcsV);
+    rl.forEach(x=>{const a=scRelThemeAdj(theme,x.t);score+=a[0]/years.length;const rt=scRelText(yi%12,x,de,!!a[1]);if(a[0]<0)cautions.push(sy+"年："+rt+(a[1]?"。"+a[1]:""));else t+=rt+(a[1]?"。"+a[1]:"")+"。";});
+    if(s<0)cautions.push(sy+"年の"+SC_TSU_NAME(tsu)+"："+th.t[SC_STARS.indexOf(tsu)]);
+    reasons.push(t);});
+  // 2) 大運
+  const ageAt=scAge(C.y,C.m,C.d,Y1,M1,15);const dn=scDaiunNow(r,C.y,C.m,C.d,ageAt);
+  if(dn&&dn.st>0){const tsu=tsuhen(r.dayStem,dn.rn.stem);const s=scThemeScore(theme,tsu,C.male);score+=s;
+    let t="今の大運が"+dn.rn.kanshi+"（"+SC_TSU_NAME(tsu)+"・"+dn.st+"〜"+dn.en+"歳）。"+th.t[SC_STARS.indexOf(tsu)];
+    const newEl=[...new Set([ELEM_STEM[dn.rn.stem],ELEM_BRANCH[dn.rn.branch]].filter(e=>base.cnt[e]===0))];
+    if(newEl.length)t+=newEl.map(e=>{const ch=[];if(ELEM_STEM[dn.rn.stem]===e)ch.push(STEMS[dn.rn.stem]);if(ELEM_BRANCH[dn.rn.branch]===e)ch.push(BRANCHES[dn.rn.branch]);return ch.join("・")+"には命式にない"+e+"（"+scGroupOf(de,e)+"＝"+SC_GRP_SHORT[scGroupOf(de,e)]+"）が入り、運を通して不足が補われる";}).join("。")+"。";
+    reasons.push(t);}
+  // 3) 月
+  let mScore=0;const mLines=[];
+  list.forEach(o=>{const mo=o.mo;const tsu=tsuhen(r.dayStem,mo.stem);const s=scThemeScore(theme,tsu,C.male);let ms=s;
+    let t='<b>'+mo.m+'月（'+mo.k+'・'+BRANCHES[mo.branch]+'月／'+mo.m+'月'+mo.d+'日頃〜）</b>：'+SC_TSU_NAME(tsu)+'の月。'+th.t[SC_STARS.indexOf(tsu)];
+    const bG=scGroupOf(de,ELEM_BRANCH[mo.branch]);if(bG!==SC_TSU_GRP[tsu])t+="地支には"+ELEM_BRANCH[mo.branch]+"の気（"+SC_GRP_SHORT[bG]+"）も巡る。";
+    scRels(mo.branch,mo.stem,base,tcsV).forEach(x=>{const a=scRelThemeAdj(theme,x.t);ms+=a[0]*0.5;const rt=scRelText(mo.branch,x,de,!!a[1]);t+=rt+(a[1]?"。"+a[1]:"")+"。";if(a[0]<0)cautions.push(mo.m+"月："+rt+(a[1]?"。"+a[1]:""));});
+    if(s<0)cautions.push(mo.m+"月は"+SC_TSU_NAME(tsu)+"の月："+th.t[SC_STARS.indexOf(tsu)]);
+    mScore+=ms;mLines.push(t);});
+  score+=mScore/list.length;
+  // 強さによる注意
+  const yTs=years.map(sy=>SC_TSU_GRP[tsuhen(r.dayStem,yearIdx(sy)%10)]);
+  if(base.strength==="強"&&yTs.some(g=>g==="印"||g==="比劫"))cautions.push("もともと自分の気が強い命式に支えの気が重なる時期。頑張りすぎ・抱え込みに注意。");
+  if(base.strength==="弱"&&yTs.some(g=>g==="官"||g==="財"||g==="食傷"))cautions.push("自分の気が弱めの命式に負担の気が来る時期。休みを先に確保して。");
+  if(theme==="work"||theme==="teach")cautions.push("運気とは別に、勤務時間・持ち時間数・通勤などの条件は先に確認を。");
+  const verdict=score>=3?"追い風":score>=1.5?"やや追い風":score>=-0.5?"五分五分":"慎重に";
+  const finalT={"追い風":"運気の流れからは、進める方に分がある","やや追い風":"運気の流れからは、進めてよい流れ。注意点だけ押さえて","五分五分":"運気だけでは決め手に欠ける。現実の条件で判断を","慎重に":"運気的には慎重に。急がず準備や情報集めを優先"}[verdict];
+  const col={"追い風":"#2a7a4a","やや追い風":"#4a8a3a","五分五分":"#8a7a3a","慎重に":"#b0603a"}[verdict];
+  const per=Y1+"年"+M1+"月〜"+(Y2!==Y1?Y2+"年":"")+M2+"月";
+  let h='<div style="margin-top:12px;padding:12px 14px;background:#faf6ee;border:1px solid var(--line);border-radius:10px">'
+    +'<h3 style="font-size:1.02rem;margin:0 0 6px">'+(memo?memo+"（"+per+"）":th.name+"（"+per+"）")+'について</h3>'
+    +'<p style="margin:4px 0"><b>テーマ：'+th.name+'</b>　判定：<b style="color:'+col+'">'+verdict+'</b></p>'
+    +'<ol style="margin:6px 0 0 1.2em;padding:0;line-height:1.75">'+reasons.map(x=>'<li style="margin:4px 0">'+x+'</li>').join('')+'</ol>'
+    +'<p style="margin:8px 0 2px"><b>月ごとの流れ</b></p><ul style="margin:0 0 0 1.1em;padding:0;line-height:1.75">'+mLines.map(x=>'<li style="margin:3px 0">'+x+'</li>').join('')+'</ul>'
+    +(cautions.length?'<p style="margin:8px 0 2px"><b>注意点</b></p><ul style="margin:0 0 0 1.1em;padding:0;line-height:1.75">'+[...new Set(cautions)].map(x=>'<li style="margin:3px 0">'+x+'</li>').join('')+'</ul>':'')
+    +'<p style="margin:10px 0 0"><b>総合：'+finalT+'。</b></p></div>';
+  out.innerHTML=h;}
+
 function run(){
   const y=+v("y"),m=+v("m"),d=+v("d");let hh=v("hh"),mm=v("mm");
   hh=hh===""?null:+hh; mm=mm===""?0:+mm;
@@ -1437,7 +1657,8 @@ function run(){
   const rikushinH=rikushinCard(r,male);
   const kangouH=kangouCard(r,ty,curDaiun);const chokoH=chokoCard(r,ty);
   const kigaku=kigakuAdviceCard(r.honmei,r.getsumei,ty,tm,td);
-  document.getElementById("result").innerHTML=mei+sanmeiH+tcsCard+suuriH+rikushinH+kangouH+chokoH+stars+chara+tokusei+warn+dr+flow+fr+kh+kigaku;
+  const shichuH=shichuCard(r,y,m,d,male);
+  document.getElementById("result").innerHTML=mei+shichuH+sanmeiH+tcsCard+suuriH+rikushinH+kangouH+chokoH+stars+chara+tokusei+warn+dr+flow+fr+kh+kigaku;
   document.getElementById("result").scrollIntoView({behavior:"smooth"});
 }
 /* ============================================================

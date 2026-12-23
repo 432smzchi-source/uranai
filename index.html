@@ -80,8 +80,106 @@
     #kigakupanel2::before{content:"■ 日運";} #kigakupanel3::before{content:"■ 三盤総合";}
   }
 </style>
+<style id="ux-css">
+/* ===== 使いやすさ共通部品（2026-12-23追加・①〜⑤共通。直すときは5ファイルとも同じ内容にする） ===== */
+:root{--muted:#6b6355;--uxb:#7c5a3a;}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+body{padding-bottom:calc(74px + env(safe-area-inset-bottom))!important;}
+.muted,.hint,[style*="color:#8a8276"]{color:#6b6355!important;}
+.cell .pos,[style*="color:#a99"]{color:#7a6f60!important;}
+.ux,.ux *{box-sizing:border-box;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;}
+.ux button{margin:0;}
+#uxnav{background:#4a3524;padding:6px 6px 7px;}
+#uxnav .in{max-width:860px;margin:0 auto;}
+#uxnav .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;}
+#uxnav .tabs a{display:flex;align-items:center;justify-content:center;min-height:42px;padding:4px 2px;border-radius:8px;color:#f3e9dc;text-decoration:none;font-size:13px;font-weight:bold;text-align:center;line-height:1.25;background:rgba(255,255,255,.1);}
+#uxnav .tabs a.on{background:#fff;color:#4a3524;}
+#uxnav .tools{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:5px;}
+#uxnav .tools button{min-height:36px;border:1px solid rgba(255,255,255,.35);border-radius:8px;background:transparent;color:#fff;font-size:13px;padding:4px 2px;cursor:pointer;}
+#uxbar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(255,253,249,.97);border-top:1px solid #d8cdbb;padding:7px 10px calc(7px + env(safe-area-inset-bottom));}
+#uxbar .in{max-width:860px;margin:0 auto;display:flex;gap:8px;}
+#uxbar button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--uxb);background:#fff;color:var(--uxb);font-size:15px;font-weight:bold;padding:4px 6px;cursor:pointer;}
+#uxbar button.main{background:var(--uxb);color:#fff;}
+@media (hover:none) and (pointer:coarse){#uxbar .pc{display:none;}#btnPrint{display:none;}}
+.printbtn{display:none!important;}
+#uxdlg{position:fixed;inset:0;z-index:900;background:rgba(30,20,10,.5);display:flex;align-items:flex-end;justify-content:center;}
+#uxdlg .box{background:#fffdf9;color:#2b2622;width:100%;max-width:640px;max-height:88vh;border-radius:16px 16px 0 0;display:flex;flex-direction:column;}
+@media (min-width:700px){#uxdlg{align-items:center;}#uxdlg .box{border-radius:16px;}}
+#uxdlg .hd{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #e3dccf;}
+#uxdlg .hd b{font-size:18px;color:var(--uxb);}
+#uxdlg .x{min-width:76px;min-height:42px;border:1px solid var(--uxb);background:#fff;color:var(--uxb);border-radius:10px;font-size:15px;font-weight:bold;cursor:pointer;}
+#uxdlg .bd{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 16px calc(20px + env(safe-area-inset-bottom));font-size:1rem;line-height:1.75;}
+#uxdlg h3{font-size:1rem;margin:16px 0 6px;color:var(--uxb);border:none;padding:0;}
+#uxdlg p{margin:6px 0;}
+#uxdlg ul,#uxdlg ol{margin:4px 0;padding-left:1.4em;}
+.ux .btn{display:inline-block;min-height:44px;border:1px solid var(--uxb);background:#fff;color:var(--uxb);border-radius:10px;font-size:.95rem;font-weight:bold;padding:8px 14px;cursor:pointer;}
+.ux .btn.main{background:var(--uxb);color:#fff;}
+.ux .btn.warn{border-color:#a5423a;color:#a5423a;}
+.ux .btns,.ux.btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;}
+.ux .toc button{display:block;width:100%;text-align:left;min-height:46px;background:#fff;border:none;border-bottom:1px solid #ece5d8;color:#2b2622;font-size:1rem;padding:9px 4px;border-radius:0;cursor:pointer;}
+.ux .toc small{display:block;color:#6b6355;font-size:.8rem;}
+.ux .prow{display:flex;align-items:center;gap:8px;border-bottom:1px solid #ece5d8;padding:8px 0;}
+.ux .prow span{flex:1;min-width:0;overflow-wrap:anywhere;}
+.ux .prow small{display:block;color:#6b6355;}
+.ux dl{margin:0;}.ux dt{font-weight:bold;color:var(--uxb);margin-top:12px;}.ux dd{margin:0;}
+.ux dt small{font-weight:normal;color:#6b6355;margin-left:6px;}
+.ux input[type=search]{width:100%;font-size:16px;padding:11px;border:1px solid #cbbfa9;border-radius:10px;margin-bottom:4px;background:#fff;}
+/* 入力欄 */
+.uxperson{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:0 0 12px;}
+.uxperson .f{display:flex;flex-direction:column;gap:3px;flex:1 1 140px;min-width:0;}
+.uxperson label{font-size:.85rem;font-weight:bold;margin:0;}
+.uxperson input,.uxperson select,.uxera{width:100%;font-size:16px;padding:9px 8px;border:1px solid #cbbfa9;border-radius:8px;background:#fff;color:#2b2622;min-height:42px;}
+.uxperson .btn{flex:0 0 auto;font-size:.88rem;}
+.uxyr{display:flex;gap:6px;}.uxyr .uxera{width:82px;}
+.uxecho{font-size:.84rem;color:#6b6355;margin:6px 0 0;min-height:1.5em;}
+.uxecho.bad{color:#a5423a;font-weight:bold;}
+@media (max-width:800px){
+  input[type=number],input[type=text],input[type=date],select{font-size:16px!important;min-height:42px;}
+  #panel button{min-height:42px;font-size:.92rem;}
+  .fld label{font-size:.8rem;}
+  .uxprow{gap:10px;}.uxprow input[type=number]{width:62px;}.uxprow .uxyr input[type=number]{width:72px;}.uxyr .uxera{width:78px;padding:9px 4px;}
+  header{padding:12px 14px!important;}header h1{font-size:1.1rem!important;}header p{font-size:.74rem!important;margin-top:2px!important;}
+}
+/* 人の入力欄を1行にたたむ */
+.uxmin>*:not(.uxminline){display:none!important;}
+.uxminline{display:none;align-items:center;gap:10px;}
+.uxmin>.uxminline{display:flex;}
+.uxminline span{flex:1;font-weight:bold;min-width:0;overflow-wrap:anywhere;}
+/* 機能の切り替え */
+.uxtabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0;}
+.uxtabs button{flex:1 1 30%;min-height:46px;border:1px solid #b08968;background:#fff;color:#7c5a3a;border-radius:10px;font-size:.95rem;font-weight:bold;padding:6px 4px;cursor:pointer;}
+.uxtabs button.on{background:#7c5a3a;color:#fff;}
+.uxhide{display:none!important;}
+/* 結果カードの開け閉め */
+.uxgroup{font-size:1.05rem;color:#4a3524;margin:26px 0 6px;padding:0 2px 4px;border-bottom:2px solid #b08968;}
+.uxh{cursor:pointer;position:relative;padding-right:74px!important;min-height:30px;}
+.uxh::after{content:"とじる ▲";position:absolute;right:0;top:2px;font-size:.76rem;font-weight:normal;color:#6b6355;}
+.uxclosed>.uxh{margin-bottom:0!important;}
+.uxclosed>.uxh::after{content:"ひらく ▼";color:#7c5a3a;font-weight:bold;}
+.uxclosed>*:not(.uxh){display:none!important;}
+.uxdesc{display:block;font-size:.8rem;font-weight:normal;color:#6b6355;line-height:1.5;margin-top:2px;}
+.uxpdf .uxh::after{content:none!important;}
+.uxsum table{font-size:.95rem;}
+.uxsum th{width:6.6em;text-align:left;vertical-align:top;font-size:.85rem;padding:10px 8px;}
+.uxsum td{text-align:left;padding:10px 8px;line-height:1.65;}
+.uxsum td b{color:#7c5a3a;font-size:1.08rem;}
+.uxsum .go2{display:inline-block;border:none;background:none;color:#1a5c8a;text-decoration:underline;font-size:.86rem;padding:8px 6px;margin:-4px 0;cursor:pointer;}
+.uxcmp{overflow-x:auto;}.uxcmp table{font-size:.88rem;}.uxcmp th:first-child{white-space:nowrap;}
+.uxswipe{font-size:.8rem;color:#1a5c8a;margin:4px 0;font-family:sans-serif;}
+.uxnote{font-size:.86rem;background:#fdf3ea;border-left:4px solid #b06a3a;border-radius:8px;padding:8px 12px;margin:8px 0;font-family:sans-serif;}
+#uxtoast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#33281e;color:#fff;border-radius:10px;padding:10px 16px;font-size:15px;z-index:950;max-width:90vw;width:max-content;}
+.ux :focus-visible,.uxh:focus-visible,.uxtabs button:focus-visible{outline:3px solid #1a5c8a;outline-offset:2px;}
+#result,#compat,#consult,#consultday,#today,#houiOut,.card,section{scroll-margin-top:10px;}
+@media print{body{padding-bottom:0!important;}.noprint,.uxclosed,.uxswipe{display:none!important;}.uxh::after{content:none!important;}}
+.fld{max-width:100%;}.fld select{max-width:100%;}
+.uxperson .f{max-width:300px;}
+/* PDFでは内側の影が塗りつぶしになるため、枠線に置きかえる */
+.uxpdf td.tcsHit,.uxpdf td.nowDaiun{box-shadow:none!important;}
+.uxpdf td.tcsHit{border:2px solid #b04a3a!important;}.uxpdf td.nowDaiun{border:2px solid #3a7c5a!important;}
+</style>
 </head>
 <body>
+<nav id="uxnav"></nav>
 <header>
   <h1>九星気学・四柱推命・算命学 鑑定アプリ</h1>
   <p>命式・九星・人体星図・性格・大運・年運/月運・吉方位（個人学習用）</p>
@@ -92,21 +190,25 @@
   <div class="card">
     <h2>生年月日を入力</h2>
     <div class="row">
-      <div class="fld"><label>年（西暦）</label><input type="number" id="y" value="1961" min="1901" max="2100"></div>
-      <div class="fld"><label>月</label><input type="number" id="m" value="9" min="1" max="12"></div>
-      <div class="fld"><label>日</label><input type="number" id="d" value="2" min="1" max="31"></div>
+      <div class="fld"><label>年（西暦）</label><input type="number" id="y" value="" min="1901" max="2100"></div>
+      <div class="fld"><label>月</label><input type="number" id="m" value="" min="1" max="12"></div>
+      <div class="fld"><label>日</label><input type="number" id="d" value="" min="1" max="31"></div>
     </div>
     <div class="row" style="margin-top:12px;">
-      <div class="fld"><label>時（24時制・任意）</label><input type="number" id="hh" value="19" min="0" max="23"></div>
-      <div class="fld"><label>分（任意）</label><input type="number" id="mm" value="58" min="0" max="59"></div>
+      <div class="fld"><label>時（24時制・任意）</label><input type="number" id="hh" value="" min="0" max="23"></div>
+      <div class="fld"><label>分（任意）</label><input type="number" id="mm" value="" min="0" max="59"></div>
       <div class="fld"><label>性別（大運に使用）</label>
         <div class="seg" id="sex"><button data-v="1" class="on">男性</button><button data-v="0">女性</button></div>
       </div>
-      <div class="fld"><label>年運/月運/吉方の年</label><input type="number" id="ty" value="2026" min="1901" max="2100"></div>
-      <div class="fld"><label>吉方の月</label><input type="number" id="tm" value="6" min="1" max="12"></div>
-      <div class="fld"><label>吉方の日</label><input type="number" id="td" value="15" min="1" max="31"></div>
     </div>
-    <p class="hint">※時刻が不明なら空欄でも可。年・月は節入り（立春・各節）で切り替わるため、吉方は日付まで指定すると正確です。対応範囲は1901〜2100年。</p>
+    <p style="margin:14px 0 4px;padding-top:12px;border-top:1px dashed var(--line);font-size:.9rem"><b>調べる日</b>（年運・月運・吉方位に使います。はじめは今日です）</p>
+    <div class="row">
+      <div class="fld"><label>年</label><input type="number" id="ty" value="" min="1901" max="2100"></div>
+      <div class="fld"><label>月</label><input type="number" id="tm" value="" min="1" max="12"></div>
+      <div class="fld"><label>日</label><input type="number" id="td" value="" min="1" max="31"></div>
+      <button type="button" id="uxtoday" style="padding:9px 14px;min-height:42px;border:1px solid var(--accent2);background:#fff;color:var(--accent);border-radius:8px;font-size:.9rem;cursor:pointer">今日に戻す</button>
+    </div>
+    <p class="hint">時刻が分からないときは空欄で大丈夫です。生まれた年は1901〜2100年に対応しています。</p>
     <button class="go" onclick="run()">鑑定する</button>
   </div>
   <div id="result"></div>
@@ -115,9 +217,9 @@
     <h2>相性診断（お相手を入力）</h2>
     <p class="muted">上の「生年月日を入力」があなた、ここがお相手です。</p>
     <div class="row">
-      <div class="fld"><label>年（西暦）</label><input type="number" id="y2" value="1990" min="1901" max="2100"></div>
-      <div class="fld"><label>月</label><input type="number" id="m2" value="5" min="1" max="12"></div>
-      <div class="fld"><label>日</label><input type="number" id="d2" value="20" min="1" max="31"></div>
+      <div class="fld"><label>年（西暦）</label><input type="number" id="y2" value="" min="1901" max="2100"></div>
+      <div class="fld"><label>月</label><input type="number" id="m2" value="" min="1" max="12"></div>
+      <div class="fld"><label>日</label><input type="number" id="d2" value="" min="1" max="31"></div>
     </div>
     <div class="row" style="margin-top:12px;">
       <div class="fld"><label>時（任意）</label><input type="number" id="hh2" value="" min="0" max="23"></div>
@@ -1250,7 +1352,7 @@ function kigakuAdviceCard(H,M,ty,tm,td){
     +'<p class="muted" style="font-size:.82rem;margin:2px 0">優先ルール：凶殺はどの盤でも安全側優先（年盤凶→引越不可／月盤凶→引越・旅行不可／日盤凶→日を選び直す）。吉の重みは年＞月＞日。</p>'
     +'<table class="kstbl"><tr><th>方位</th><th>年盤</th><th>月盤</th><th>日盤</th><th>総合判定</th></tr>'+rows+'</table></div>';
   return '<div class="card" style="border-left:4px solid #6b5b95"><h2>九星気学からのアドバイス'+srcBadge("KAIZA_UNSEI")+'</h2>'
-    +'<p class="muted" style="font-size:.84rem">『九星方位気学』（田口二州・学研）のデータに基づく判定です。紫色の枠が目印で、従来の書物データによる判定（上のカード群）とは出典が異なります。日付は入力欄の「年運/月運/吉方の年・月・日」を使用しています。</p>'
+    +'<p class="muted" style="font-size:.84rem">『九星方位気学』（田口二州・学研）のデータに基づく判定です。紫色の枠が目印で、従来の書物データによる判定（上のカード群）とは出典が異なります。日付は入力欄の「調べる日」を使用しています。</p>'
     +'<div style="display:flex;gap:6px;margin:8px 0">'
     +["年運","月運","日運","三盤総合"].map((t,i)=>'<button type="button" class="ktabbtn" data-i="'+i+'" onclick="kigakuTab('+i+')" style="flex:1;padding:8px 4px;border:1px solid #b9aed0;border-radius:8px;background:'+(i===0?"#6b5b95":"#f4f1fa")+';color:'+(i===0?"#fff":"#5a4a7a")+';font-size:.9rem;cursor:pointer">'+t+'</button>').join("")+'</div>'
     +scales.map((s,i)=>panel(s,i)).join("")+sanban+'</div>';
@@ -1528,7 +1630,7 @@ function run(){
     +'<p class="muted" style="margin:2px 0">後天定位盤（南が上）。<span style="color:#3a7c5a">★緑＝生まれ持つ定位宮（本命星 '+STAR[r.honmei]+'）</span>、<span style="color:#9c3b44">▶桃＝'+ty+'年に回座している宮（同会）</span>。</p>'
     +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;max-width:340px;margin:6px 0">'+[["南東","巽宮",4],["南","離宮",9],["南西","坤宮",2],["東","震宮",3],["中央","中宮",5],["西","兌宮",7],["北東","艮宮",8],["北","坎宮",1],["北西","乾宮",6]].map(c=>{const hT=c[1]===honmeiTeii;const hY=c[1]===doukaiKyu;const bg=hT?"#eef6f0":hY?"#fbeff0":"#fbf8f3";return `<div style="border:1px solid #e3dccf;border-radius:8px;padding:6px 2px;text-align:center;background:${bg}"><div style="font-size:.6rem;color:#a99">${c[0]}</div><div style="font-size:.82rem;font-weight:bold;color:#7c5a3a">${c[1]}</div><div style="font-size:.68rem;color:#8a8276">定位 ${STAR[c[2]]}</div>${hT?`<div style="font-size:.66rem;color:#3a7c5a;font-weight:bold;margin-top:2px">★本命 ${STAR[r.honmei]}</div>`:""}${hY?`<div style="font-size:.66rem;color:#9c3b44;font-weight:bold;margin-top:1px">▶${ty}年回座</div>`:""}</div>`;}).join("")+'</div>'
     +'<div style="font-size:.84rem">'+["中宮","巽宮","震宮","坤宮","乾宮","兌宮","艮宮","離宮","坎宮"].map(k=>`<div style="margin-top:3px;padding:3px 6px${k===doukaiKyu?";background:#eef6f0;border-radius:6px":""}">${k===doukaiKyu?"▶ ":"　"}<b>${k}（${DOUKAI_INFO[k].r}）</b>：${DOUKAI_INFO[k].d}</div>`).join("")+'</div>'
-    +'<p class="muted">各宮の運勢は本命星がその宮に回座したときの傾向です。対象年（年盤の中宮＝'+STAR[yStarD]+'）で実際に回座している宮を▶で示しています。年は立春で切替、対象年は入力欄の「年運/月運/吉方の年」で変更できます。本命星＝表に出る社会的な自分、月命星＝幼少期や内面、傾斜＝月命星を中宮に置いた盤で本命星が入る宮で、より深い隠れた本質を表します。</p></div>';
+    +'<p class="muted">各宮の運勢は本命星がその宮に回座したときの傾向です。対象年（年盤の中宮＝'+STAR[yStarD]+'）で実際に回座している宮を▶で示しています。年は立春で切替、対象年は入力欄の「調べる日」の年で変更できます。本命星＝表に出る社会的な自分、月命星＝幼少期や内面、傾斜＝月命星を中宮に置いた盤で本命星が入る宮で、より深い隠れた本質を表します。</p></div>';
 
   const ki=KAN_INFO[r.dayStem];
   let chara='<div class="card"><h2>性格・人物像</h2>'
@@ -1588,9 +1690,9 @@ function run(){
     tk.forEach(t=>{const ij=(t.name==="異常干支"||t.name==="暗合異常干支");kanshiCell+=ij?'<br><span style="display:inline-block;font-size:.66rem;background:#7a3aa0;color:#fff;border-radius:6px;padding:1px 7px;margin-top:2px;font-weight:bold">◆'+t.name+'</span>':'<br><span class="tok-tag">'+t.type+'「'+t.name+'」</span>';});
     const se=SEASON_OF_BRANCH[rn.branch];
     dr+='<tr class="'+(isNow?'daiun-now':'')+(isTcs?' tcs-row':'')+'"><td style="font-size:.8rem">'+stAge+'〜'+enAge+'歳'+(isNow?'<br><span class="tag">現在</span>':'')+'</td><td>'+kanshiCell+'</td><td>'+tsu+'<br><span style="font-size:.72rem;color:#8a8276">'+MAIN_STAR[tsu]+'</span></td><td>'+un+'<br><span style="font-size:.72rem;color:#8a8276">'+SUB_STAR[un]+' '+SUB_INFO[SUB_STAR[un]][1]+'</span></td><td style="font-size:.82rem"><b>'+SEASON_MARK[se[0]]+'</b><br><span style="font-size:.7rem;color:#8a8276">'+se[1]+'</span></td><td style="text-align:left;font-size:.82rem">'+TSU_INFO[tsu]+'</td></tr>';});
-  dr+='<p class="hint">人生の季節は大運の十二支を四季に対応させたものです（寅卯辰＝春／巳午未＝夏／申酉戌＝秋／亥子丑＝冬）。天中殺は日柱の干支が属する旬で抜けている二支（空亡）を指します。干支が<b style="color:#7a3aa0">◆異常干支・◆暗合異常干支</b>にあたる大運は紫のラベルで示しています。</p></div>';
+  dr+='</table><p class="hint">人生の季節は大運の十二支を四季に対応させたものです（寅卯辰＝春／巳午未＝夏／申酉戌＝秋／亥子丑＝冬）。天中殺は日柱の干支が属する旬で抜けている二支（空亡）を指します。干支が<b style="color:#7a3aa0">◆異常干支・◆暗合異常干支</b>にあたる大運は紫のラベルで示しています。</p></div>';
 
-  // 運の流れ（後天運：大運→年運→月運→日運）基準日＝年運/月運/吉方の 年・月・日
+  // 運の流れ（後天運：大運→年運→月運→日運）基準日＝調べる日
   const fRefM=+v("tm")||6,fRefD=+v("td")||15,fRefY=ty;
   const fRefAge=fRefY-y-((fRefM<m||(fRefM===m&&fRefD<d))?1:0);
   let curDaiun=null,curDaiunSt=0,curDaiunEn=0;r.daiun.runs.forEach((rn,i)=>{const st=i===0?0:k0+10*(i-1);const en=k0+10*i-1;if(fRefAge>=st&&fRefAge<=en){curDaiun=rn;curDaiunSt=st;curDaiunEn=en;}});
@@ -1599,7 +1701,7 @@ function run(){
   const flowRow=(lbl,k,stem,branch,extra)=>{const tsu=tsuhen(r.dayStem,stem);const un=juniun(r.dayStem,branch);
     return '<tr'+(inTcs(branch)?' class="tcs-row"':'')+'><td style="font-size:.82rem">'+lbl+'</td><td class="kanshi" style="font-size:1rem">'+k+(inTcs(branch)?'<br><span class="tcs-tag">天中殺</span>':'')+'</td><td>'+tsu+'<br><span style="font-size:.72rem;color:#8a8276">'+MAIN_STAR[tsu]+'</span></td><td>'+un+'<br><span style="font-size:.72rem;color:#8a8276">'+SUB_STAR[un]+'</span></td><td style="font-size:.76rem;color:#8a8276">'+(extra||'')+'</td></tr>';};
   let flow='<div class="card"><h2>運の流れ（'+fRefY+'/'+fRefM+'/'+fRefD+' 時点｜大運→年→月→日）</h2>'
-    +'<p class="muted">入力欄の「年運/月運/吉方の年・月・日」を基準日として、今めぐっている大運・年運・月運・日運を日主（'+STEMS[r.dayStem]+'）から見た流れで表示します。天中殺（'+BRANCHES[tcsV[0]]+'・'+BRANCHES[tcsV[1]]+'）にあたる運は赤帯で示します。</p>'
+    +'<p class="muted">入力欄の「調べる日」を基準日として、今めぐっている大運・年運・月運・日運を日主（'+STEMS[r.dayStem]+'）から見た流れで表示します。天中殺（'+BRANCHES[tcsV[0]]+'・'+BRANCHES[tcsV[1]]+'）にあたる運は赤帯で示します。</p>'
     +'<table><tr><th>区分</th><th>干支</th><th>通変星（主星）</th><th>十二運（従星）</th><th>基準</th></tr>'
     +(curDaiun?flowRow('大運（'+curDaiunSt+'〜'+curDaiunEn+'歳）',curDaiun.kanshi,curDaiun.stem,curDaiun.branch,fRefAge+'歳時点'):'<tr><td>大運</td><td colspan="4" class="muted">立運前</td></tr>')
     +flowRow('年運（'+fSolar.solarYear+'年）',kanshi(fYi),fYi%10,fYi%12,'立春基準')
@@ -1849,7 +1951,7 @@ houiInit();
 document.querySelectorAll(".seg").forEach(seg=>seg.querySelectorAll("button").forEach(b=>b.onclick=()=>{
   seg.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");}));
 initTodayInputs();
-run();
+/* 最初の鑑定は、末尾の「使いやすさ共通部品」が前回の入力を戻してから行う */
 
 /* ===== 印刷 / PDF（2026-11-08 追加）：結果だけを印刷。折りたたみは印刷中だけ開く ===== */
 function printResult(){
@@ -2012,6 +2114,379 @@ async function pdfSave(cfg){
   }
 }
 
+</script>
+<script>window.UX_APP=1;</script>
+<script id="ux-js">
+/* ===== 使いやすさ共通部品（2026-12-23追加・①〜⑤共通）=====
+   計算には手を入れず、①移動タブ ②名簿 ③もくじ ④用語 ⑤使い方 ⑥文字の大きさ ⑦結果の開け閉め を足す。
+   アプリの番号は window.UX_APP（1〜5）で切りかえる。直すときは5ファイルとも同じ内容にする。 */
+(function(){
+"use strict";
+const GLOSS=[
+["基本","命式（めいしき）","生年月日と生まれた時刻を、干支（えと）の組み合わせに置きかえた表。占いの土台になります。"],
+["基本","四柱（年柱・月柱・日柱・時柱）","年・月・日・時それぞれの干支。時刻が分からないときは三柱で見ます。算命学は年・月・日の三柱が基本です。"],
+["基本","十干・天干（じっかん・てんかん）","甲乙丙丁戊己庚辛壬癸の10文字。干支の上の字です。"],
+["基本","十二支・地支（じゅうにし・ちし）","子丑寅卯辰巳午未申酉戌亥の12文字。干支の下の字です。"],
+["基本","蔵干（ぞうかん）","十二支の中にかくれている十干。節入りから何日目に生まれたかで決めます。"],
+["基本","日主・日干（にっしゅ・にっかん）","生まれた日の十干。「自分自身」を表す、いちばん大事な字です。"],
+["基本","五行（ごぎょう）","木・火・土・金・水の5つの気。多い・少ないのかたよりを見ます。"],
+["基本","相生（そうしょう）","五行が次を生み、助ける関係。木→火→土→金→水→木の順です。"],
+["基本","相剋（そうこく）","五行が相手をおさえる関係。木→土→水→火→金→木の順です。"],
+["基本","陰占・陽占（いんせん・ようせん）","陰占は干支のままの命式。陽占は、それを星に置きかえた人体星図です。"],
+["基本","節入り（せついり）","暦の上で月が切りかわる日。占いの月は1日ではなく、この日から始まります。"],
+["基本","立春（りっしゅん）","2月4日ごろ。占いの1年はこの日に始まります。1月生まれや2月はじめの生まれは、前の年の生まれとして見ます。"],
+["星","通変星（つうへんせい）","日主とほかの干との関係を表す10の星。比肩・劫財・食神・傷官・偏財・正財・偏官・正官・偏印・印綬。"],
+["星","十大主星（じゅうだいしゅせい）","算命学の10の星。性格や行動の出方を表します。通変星と一対一で対応します（例：食神＝鳳閣星）。"],
+["星","十二大従星（じゅうにだいじゅうせい）","算命学の12の星。エネルギーの大きさ（1〜12点）を表します。"],
+["星","十二運（じゅうにうん）","日主の勢いを、人の一生になぞらえた12の段階。帝旺がいちばん強く、絶がいちばん弱い段階です。"],
+["星","人体星図（じんたいせいず）","体の形に星を並べた図。まん中（胸）が自分の本質、頭が親や目上、腹が子どもや目下を表します。"],
+["星","三業干支（さんごうかんし）","先祖から受けつぐテーマを持つとされる干支です。"],
+["星","異常干支（いじょうかんし）","感受性や発想がきわだつとされる13の干支。「異常」は悪い意味ではありません。画面では赤字で出ます。"],
+["運","大運（だいうん・たいうん）","10年ごとに変わる大きな運の流れ。"],
+["運","起運（きうん）","大運が動き始める年齢。生まれた日から節入りまでの日数を3で割って出します。"],
+["運","順行・逆行（じゅんこう・ぎゃっこう）","大運の進む向き。生まれ年の陰陽と性別で決まります。"],
+["運","年運・月運・日運","その年・その月・その日にめぐってくる干支と、自分との関係です。"],
+["運","天中殺・空亡（てんちゅうさつ・くうぼう）","12のうち2つの支が欠ける時期。12年に2年、12か月に2か月めぐります。新しいことを急がず、整える時期とされます。"],
+["運","宿命天中殺（しゅくめいてんちゅうさつ）","生まれた年や月の支が、自分の天中殺にあたること。"],
+["バランス","守護神（しゅごじん）","五行のかたよりを整えてくれる気。足りないものや、多すぎるものをおさえるものです。"],
+["バランス","忌神（いみがみ）","多すぎる気をさらに強める気。「悪い神」ではなく「やりすぎ注意」の印です。"],
+["バランス","調候守護神（ちょうこうしゅごじん）","生まれた季節の寒さ・暑さを整える干。日干と生まれ月の120通りの表から引きます。"],
+["バランス","身強・身弱（みきょう・みじゃく）","自分の気が強いか弱いかの目安。良し悪しではなく、力の使い方のちがいです。"],
+["関係","位相法（いそうほう）","干支どうしの結びつきやぶつかりを見る方法。合・半会・冲・刑・害・破などがあります。"],
+["関係","干合（かんごう）","ひかれ合う十干の組。甲己・乙庚・丙辛・丁壬・戊癸の5組です。"],
+["関係","暗合（あんごう）","天干と蔵干のあいだでおきる干合。"],
+["関係","支合（しごう）","相性のよい十二支の組。まとまる・結びつく働きです。"],
+["関係","半会・半合・三合（はんかい・はんごう・さんごう）","同じ目的で協力する十二支の組。勢いが増します。"],
+["関係","冲・対冲（ちゅう・たいちゅう）","正反対の十二支がぶつかること。変化や移動のきっかけになります。"],
+["関係","刑（けい）","十二支どうしの摩擦。もめごとや、心の中の葛藤として出やすい関係です。"],
+["関係","害・破（がい・は）","害は身近なじゃまやすれちがい、破は小さなくずれや計画の変更を表します。"],
+["関係","律音・納音（りっちん・なっちん）","律音は同じ干支が重なること（再出発）。納音は同じ干で支が正反対になること（区切り）。"],
+["九星","本命星（ほんめいせい）","生まれた年で決まる九星。社会に見える自分です。"],
+["九星","月命星（げつめいせい）","生まれた月で決まる九星。内面や若いころの自分です。"],
+["九星","傾斜（けいしゃ）","月命星を中央に置いた盤で、本命星がいる場所。かくれた性質を見ます。"],
+["九星","年盤・月盤・日盤","その年・月・日の九星の並び。方位の吉凶に使います。図は南が上です。"],
+["九星","同会・被同会（どうかい・ひどうかい）","同会は自分の星がめぐる場所、被同会は自分の定位置にめぐってくる星。その年の運を見ます。"],
+["方位","吉方位（きちほうい）","自分の星と相性がよく、凶殺のない方位。"],
+["方位","五黄殺・暗剣殺（ごおうさつ・あんけんさつ）","だれにとっても凶とされる方位。五黄土星がいる方位と、その向かい側です。"],
+["方位","歳破・月破・日破（さいは・げっぱ・にっぱ）","その年・月・日の十二支の向かい側の方位。だれにとっても凶とされます。"],
+["方位","本命殺・本命的殺（ほんめいさつ・ほんめいてきさつ）","自分の本命星がいる方位と、その向かい側。自分にとっての凶方位です。月命星で見るものを月命殺・月命的殺といいます。"],
+["方位","真北・磁北（しんぽく・じほく）","真北は地図の北、磁北は方位磁石の北。日本では7〜10度ほどずれています。"],
+["技法","数理法（すうりほう）","生まれ持ったエネルギーの大きさを、点数で見る方法。"],
+["技法","気図法（きずほう）","五行の点数を東西南北に置いて、力の向きを見る方法。"],
+["技法","八門法（はちもんほう）","日干を中心に置いて、力がどの方向に流れるかで型を見る方法。"],
+["技法","六親法（ろくしんほう）","自分の干から、父母・配偶者・子どもなど家族の干を導く方法。"]
+];
+const APP=window.UX_APP,ROOT=APP===5?"../":"",D=document,G=id=>D.getElementById(id);
+const APPS=[["1人を鑑定","index.html"],["3人を比較","app2.html"],["命式シート","meishiki.html"],["運の流れ","uranai3.html"],["相性メモ","aisho/index.html"]];
+const get=(k,s)=>{try{return JSON.parse((s||localStorage).getItem(k));}catch(e){return null;}};
+const put=(k,v,s)=>{try{(s||localStorage).setItem(k,JSON.stringify(v));return true;}catch(e){return false;}};
+const del=(k,s)=>{try{(s||localStorage).removeItem(k);}catch(e){}};
+const SS=(()=>{try{return window.sessionStorage;}catch(e){return {getItem(){return null;},setItem(){},removeItem(){}};}})();
+const el=(t,c,x)=>{const e=D.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
+const btn=(x,c,f)=>{const b=el("button",c,x);b.type="button";b.addEventListener("click",f);return b;};
+const wide=()=>window.innerWidth>=900;
+const today=()=>window._scTodayOverride?new Date(window._scTodayOverride):new Date();
+function toast(t){let o=G("uxtoast");if(o)o.remove();o=el("div","ux noprint",t);o.id="uxtoast";o.setAttribute("role","status");D.body.appendChild(o);setTimeout(()=>o.remove(),3200);}
+/* 自動で計算したときに画面が勝手に動かないようにする */
+let still=false;const _siv=Element.prototype.scrollIntoView;
+Element.prototype.scrollIntoView=function(a){if(!still)_siv.call(this,a);};
+const quietly=f=>{still=true;try{return f();}finally{still=false;}};
+
+/* ---------- 小窓 ---------- */
+let lastFocus=null;
+function closeDlg(){const o=G("uxdlg");if(o)o.remove();D.body.style.overflow="";if(lastFocus&&D.contains(lastFocus))lastFocus.focus();lastFocus=null;}
+function dlg(title,fill){
+  const old=G("uxdlg");if(old)old.remove();else lastFocus=D.activeElement;
+  const o=el("div","ux noprint");o.id="uxdlg";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label",title);
+  const b=el("div","box"),h=el("div","hd"),bd=el("div","bd"),x=btn("とじる","x",closeDlg);
+  h.append(el("b","",title),x);b.append(h,bd);o.append(b);
+  o.addEventListener("click",e=>{if(e.target===o)closeDlg();});
+  fill(bd);D.body.appendChild(o);D.body.style.overflow="hidden";x.focus();}
+D.addEventListener("keydown",e=>{if(e.key==="Escape"&&G("uxdlg"))closeDlg();});
+
+/* ---------- 和暦 ---------- */
+const ERA={R:["令和",2018,82],H:["平成",1988,31],S:["昭和",1925,64],T:["大正",1911,15],M:["明治",1867,45]};
+function wareki(y,m,d){const n=y*10000+(m||12)*100+(d||31);
+  const e=n>=20190501?"R":n>=19890108?"H":n>=19261225?"S":n>=19120730?"T":n>=18680101?"M":"";
+  if(!e)return "";const k=y-ERA[e][1];return ERA[e][0]+(k===1?"元":k)+"年";}
+function adOf(p){return p.era&&p.era!=="AD"?ERA[p.era][1]+ +p.by:+p.by;}
+function pText(p){const y=adOf(p);return y+"年（"+wareki(y,+p.bm,+p.bd)+"）"+p.bm+"月"+p.bd+"日"+(p.bh!=null&&p.bh!==""?" "+p.bh+"時"+(p.bmin||0)+"分":"");}
+function validDate(p){const y=adOf(p),m=+p.bm,d=+p.bd;if(![y,m,d].every(Number.isInteger)||y<1868||y>2100)return false;const t=new Date(y,m-1,d);return t.getFullYear()===y&&t.getMonth()===m-1&&t.getDate()===d;}
+const samePerson=(a,b)=>!!a&&!!b&&adOf(a)===adOf(b)&&+a.bm===+b.bm&&+a.bd===+b.bd;
+
+/* ---------- 名簿（③④の「登録済みの人」と同じ保存先 sanmeiPeople） ---------- */
+const people=()=>{const p=get("sanmeiPeople");return p&&typeof p==="object"&&!Array.isArray(p)?p:{};};
+const names=()=>Object.keys(people()).sort((a,b)=>a.localeCompare(b,"ja"));
+function core(p){const o={};["name","era","by","bm","bd","bh","bmin","sex"].forEach(k=>{if(p[k]!==undefined)o[k]=p[k];});return o;}
+function savePerson(p){
+  if(!p||!p.name){toast("登録するには、名前を入れてください");return false;}
+  if(!p.by||!p.bm||!p.bd||!validDate(p)){toast("生年月日を正しく入れてください");return false;}
+  const all=people(),old=all[p.name];
+  if(old&&!samePerson(old,p)&&!confirm("「"+p.name+"」は別の生年月日で登録されています。\n今の内容に書きかえますか？"))return false;
+  all[p.name]=Object.assign({},old||{},core(p));
+  if(!put("sanmeiPeople",all)){toast("保存できませんでした（ブラウザの保存が止められています）");return false;}
+  refreshAll(p.name);toast("「"+p.name+"」を名簿に"+(old?"上書きしました":"登録しました"));return true;}
+const selects=[];
+function fillSelect(s,cur){s.innerHTML="";const n=names();s.append(new Option(n.length?"名簿から選ぶ":"（まだ登録なし）",""));n.forEach(k=>s.append(new Option(k,k,false,k===cur)));}
+function refreshAll(cur){selects.forEach(s=>fillSelect(s,s.value));if((APP===3||APP===4)&&typeof refreshPeople==="function")refreshPeople(cur||G("people").value);}
+function exportPeople(){
+  const p=people(),n=Object.keys(p).length;if(!n){toast("まだ登録された人がいません");return;}
+  const t=today(),fn="占い名簿_"+t.getFullYear()+String(t.getMonth()+1).padStart(2,"0")+String(t.getDate()).padStart(2,"0")+".json";
+  const blob=new Blob([JSON.stringify({people:p},null,2)],{type:"application/json"});
+  try{const f=new File([blob],fn,{type:"application/json"});
+    if(matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:fn}).catch(()=>{});return;}}catch(e){}
+  const a=D.createElement("a"),u=URL.createObjectURL(blob);a.href=u;a.download=fn;D.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
+  toast(n+"人分を書き出しました");}
+function importPeople(done){
+  const f=D.createElement("input");f.type="file";f.accept=".json,application/json";
+  f.addEventListener("change",()=>{const x=f.files[0];if(!x)return;const r=new FileReader();r.onload=()=>{
+    let src;try{const j=JSON.parse(r.result);src=j&&j.people?j.people:(j&&j.name?{[j.name]:j}:null);}catch(e){}
+    if(!src||typeof src!=="object"){toast("名簿のファイルではないようです");return;}
+    const all=people();let n=0,bad=0;const keys=Object.keys(src).filter(k=>k!=="__proto__");
+    const clash=keys.filter(k=>all[k]&&src[k]&&!samePerson(all[k],src[k]));
+    if(clash.length&&!confirm("同じ名前で生年月日のちがう人がいます：\n"+clash.join("、")+"\n\n読み込む方で書きかえますか？"))return;
+    keys.forEach(k=>{const v=src[k];if(v&&typeof v==="object"&&(!v.era||v.era==="AD"||ERA[v.era])&&validDate(v)){all[k]=Object.assign({},all[k]||{},v,{name:k});n++;}else bad++;});
+    if(!put("sanmeiPeople",all)){toast("保存できませんでした");return;}
+    refreshAll();done&&done();toast(n+"人分を読み込みました"+(bad?"（"+bad+"件は読めませんでした）":""));};r.readAsText(x);});
+  f.click();}
+function openPeople(){dlg("名簿",bd=>{
+  const n=names(),p=people();
+  bd.append(el("p","","登録した人は、5つのアプリのどこからでも呼び出せます。"));
+  if(!n.length)bd.append(el("p","uxnote","まだだれも登録されていません。名前と生年月日を入れて「名簿に登録」を押してください。"));
+  n.forEach(k=>{const r=el("div","prow"),s=el("span","",k);let t="（内容を読めません）";try{t=pText(p[k])+(p[k].sex?(p[k].sex==="f"?"・女性":"・男性"):"");}catch(e){}
+    s.append(el("small","",t));
+    r.append(s,btn("使う","btn main",()=>{closeDlg();usePerson(p[k]);}),btn("消す","btn warn",()=>{if(!confirm("「"+k+"」を名簿から消しますか？"))return;const a=people();delete a[k];put("sanmeiPeople",a);refreshAll();openPeople();}));bd.append(r);});
+  bd.append(el("h3","","控えをとる・ほかの機器へ移す"));
+  bd.append(el("p","","名簿は、この端末のこのブラウザの中だけにあります。スマホとパソコンで同じ名簿を使うときや、消えたときの用心に、ファイルに書き出しておけます。"));
+  const b=el("div","btns");b.append(btn("書き出す","btn",exportPeople),btn("読み込む","btn",()=>importPeople(openPeople)));bd.append(b);
+  bd.append(el("h3","","記録を消す"));
+  bd.append(btn("名簿と入力の記録をすべて消す","btn warn",()=>{if(!confirm("名簿と、前回の入力をすべて消します。元に戻せません。よろしいですか？"))return;
+    ["sanmeiPeople","uxLast1","uxLast2","sanmeiSheet","uranai3State","houi_from"].forEach(k=>del(k));del("uxCarry",SS);skipSave=true;location.reload();}));
+});}
+let skipSave=false;
+
+/* ---------- アプリごとの「人」の読み書き ---------- */
+const SLOTS=APP===1?[["","nm","sex","あなた"],["2","nm2","sex2","お相手"]]:APP===2?[["1","nm1","sex1","1人目"],["2","nm2","sex2","2人目"],["3","nm3","sex3","3人目"]]:[];
+const num=v=>v===""||v==null?null:+v;
+function readSlot(i){const [s,nm,sx]=SLOTS[i],w=G("uxv"+i);if(!w)return null;
+  return {name:G(nm).value.trim(),era:G("uxe"+i).value,by:num(w.value),bm:num(G("m"+s).value),bd:num(G("d"+s).value),bh:num(G("hh"+s).value),bmin:num(G("mm"+s).value),sex:D.querySelector("#"+sx+" .on").dataset.v==="1"?"m":"f"};}
+function writeSlot(i,p){const [s,nm,sx]=SLOTS[i];p=p||{};
+  G(nm).value=p.name||"";G("uxe"+i).value=p.era||"AD";G("uxv"+i).value=p.by??"";G("m"+s).value=p.bm??"";G("d"+s).value=p.bd??"";G("hh"+s).value=p.bh??"";G("mm"+s).value=p.bmin??"";
+  if(p.sex)D.querySelectorAll("#"+sx+" button").forEach(b=>b.classList.toggle("on",(b.dataset.v==="1")===(p.sex==="m")));
+  syncSlot(i);}
+/* 元号の年を西暦に直して、もとの入力欄（計算が読む欄）へ入れる */
+function syncSlot(i){const s=SLOTS[i][0],era=G("uxe"+i).value,raw=G("uxv"+i).value,h=G("y"+s),o=G("uxo"+i);
+  o.className="uxecho";o.dataset.err="";
+  if(raw===""){h.value="";o.textContent="";return;}
+  let y=+raw;
+  if(era!=="AD"){const E=ERA[era];if(!Number.isInteger(y)||y<1||y>E[2]){h.value="";o.className="uxecho bad";o.dataset.err=o.textContent=E[0]+"は1〜"+E[2]+"年で入れてください";return;}y+=E[1];}
+  h.value=y;
+  if(!Number.isInteger(y)||y<1901||y>2100){o.className="uxecho bad";o.textContent="1901〜2100年の範囲で入れてください"+(raw.length<4&&era==="AD"?"（和暦なら左で元号を選びます）":"");return;}
+  const m=num(G("m"+s).value),d=num(G("d"+s).value),t=today();let a="";
+  if(m&&d&&validDate({by:y,bm:m,bd:d})){const g=t.getFullYear()-y-((t.getMonth()+1<m||(t.getMonth()+1===m&&t.getDate()<d))?1:0);if(g>=0)a="・満"+g+"歳";}
+  o.textContent="西暦"+y+"年＝"+wareki(y,m,d)+a;}
+function buildSlots(){SLOTS.forEach((S,i)=>{const [s,nm,sx,lab]=S,y=G("y"+s),fld=y.closest(".fld"),row=fld.parentElement;
+  const era=el("select","uxera");era.id="uxe"+i;era.setAttribute("aria-label",lab+"の元号");[["AD","西暦"],["S","昭和"],["H","平成"],["R","令和"],["T","大正"],["M","明治"]].forEach(e=>era.append(new Option(e[1],e[0])));
+  const w=el("input");w.type="number";w.id="uxv"+i;w.inputMode="numeric";w.setAttribute("aria-label",lab+"の生まれた年");
+  y.type="hidden";fld.querySelector("label").textContent="生まれた年";const yr=el("div","uxyr");yr.append(era,w);fld.append(yr);
+  const echo=el("p","uxecho ux");echo.id="uxo"+i;echo.setAttribute("aria-live","polite");row.after(echo);row.classList.add("uxprow");
+  [era,w,G("m"+s),G("d"+s)].forEach(e=>{e.addEventListener("input",()=>syncSlot(i));e.addEventListener("change",()=>syncSlot(i));});
+  const r=el("div","uxperson ux"),f1=el("div","f"),f2=el("div","f"),n=el("input"),l1=el("label","","名前（なくても可）"),l2=el("label","","登録した人");
+  n.type="text";n.id=nm;n.maxLength=30;l1.htmlFor=nm;const sel=el("select");sel.id="uxs"+i;l2.htmlFor=sel.id;fillSelect(sel);selects.push(sel);
+  f1.append(l1,n);f2.append(l2,sel);r.append(f2,f1,btn("名簿に登録","btn",()=>savePerson(readSlot(i))));
+  if(APP===2)r.append(btn("空にする","btn",()=>writeSlot(i,{})));
+  sel.addEventListener("change",()=>{const p=people()[sel.value];if(!p)return;writeSlot(i,p);if(APP===1&&i===0)window.run();});
+  row.before(r);});}
+/* ⑤：名簿から呼び出すだけ（⑤には性別と時刻の欄がないので登録は①③④で） */
+function buildAisho(){["a","b"].forEach((k,i)=>{const r=el("div","uxperson ux"),f=el("div","f"),l=el("label","","登録した人"),s=el("select");s.id="uxs"+i;l.htmlFor=s.id;fillSelect(s);selects.push(s);
+  f.append(l,s);r.append(f);G(k+"_name").closest(".frow").before(r);
+  s.addEventListener("change",()=>{const p=people()[s.value];if(p)writeAisho(k,p);});});}
+function writeAisho(k,p){G(k+"_name").value=p.name||"";G(k+"_era").value=p.era||"AD";G(k+"_y").value=p.by??"";G(k+"_m").value=p.bm??"";G(k+"_d").value=p.bd??"";}
+function readNow(){ // 今入力されている人たち（ほかのアプリへ持っていく分）
+  if(SLOTS.length)return SLOTS.map((_,i)=>readSlot(i)).filter(p=>p&&p.by&&p.bm&&p.bd&&validDate(p));
+  if(APP===5)return ["a","b"].map(k=>{const p={name:G(k+"_name").value.trim(),era:G(k+"_era").value,by:num(G(k+"_y").value),bm:num(G(k+"_m").value),bd:num(G(k+"_d").value)};
+    if(!p.by||!p.bm||!p.bd||!validDate(p))return null;const q=people()[p.name];return samePerson(q,p)?core(q):p;}).filter(Boolean);
+  const p=core(gatherInput());return p.by&&p.bm&&p.bd&&validDate(p)?[p]:[];}
+function nativeUse(p){const o=p.name&&people()[p.name];applyInput(samePerson(o,p)?Object.assign({},o,p):Object.assign({no:"",kinyu:APP===3?iso(today()):""},p));run();if(p.name&&people()[p.name])refreshPeople(p.name);}
+function usePerson(p){
+  if(APP===1){writeSlot(0,p);window.run();}
+  else if(APP===2){let i=[0,1,2].find(k=>!G("uxv"+k).value);if(i==null)i=0;writeSlot(i,p);formOpen(true);toast("「"+(p.name||"")+"」を"+SLOTS[i][3]+"に入れました");}
+  else if(APP===5){const k=G("a_y").value&&!G("b_y").value?"b":"a";writeAisho(k,p);toast("「"+(p.name||"")+"」を"+(k==="a"?"自分":"相手")+"の欄に入れました");}
+  else{nativeUse(p);G("sheet").scrollIntoView({behavior:"smooth"});}}
+const iso=t=>t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+
+/* ---------- 入力欄をたたむ（①②） ---------- */
+let formCard=null;
+function formOpen(o){if(!formCard)return;formCard.classList.toggle("uxmin",!o);}
+function buildForm(){formCard=D.querySelector(".wrap>.card");const l=el("div","uxminline ux");l.append(el("span"),btn("入力を変える","btn",()=>formOpen(true)));formCard.append(l);}
+function formLine(){const t=SLOTS.slice(0,APP===1?1:3).map((_,i)=>readSlot(i)).filter(p=>p&&p.by).map(p=>(p.name?p.name+"　":"")+adOf(p)+"/"+p.bm+"/"+p.bd+(p.sex==="m"?" 男性":" 女性"));formCard.querySelector(".uxminline span").textContent=t.join("　／　");}
+
+/* ---------- 結果カードの開け閉め ---------- */
+const DESC={"ひと目でわかるまとめ":"","命式":"生年月日を干支に置きかえた、占いの土台","四柱推命の鑑定":"今年と、これからの月の流れを文章で","陽占":"性格や人間関係を表す星の図","性格・人物像":"生まれ持った性質と、社会での出方","注意すべきこと":"気をつけたいくせ","九星気学":"本命星・月命星と、その年の運の位置","大運":"10年ごとの大きな流れ","運の流れ":"調べる日の、大運・年・月・日の運","年の運勢":"その年と12か月のテーマ","天中殺":"新しいことを急がず、整える時期","吉方位":"調べる日の、よい方角・さける方角","九星気学からのアドバイス":"仕事・恋愛・健康などの助言（年・月・日）","数理法":"生まれ持ったエネルギーの大きさと向き","六親法":"家族との縁を干から見る","干合法":"ひかれ合う干の組み合わせ","調候守護神":"季節のバランスを整えてくれる干","宿命の特殊星":"個性のきわだつ干支があるか"};
+const GROUPS=[["まず読むところ",["ひと目でわかるまとめ","命式","四柱推命の鑑定"]],["性格と持ち味",["性格・人物像","注意すべきこと","陽占","九星気学"]],["これからの運勢",["年の運勢","大運","運の流れ","天中殺"]],["方位と過ごし方",["吉方位","九星気学からのアドバイス"]],["くわしい技法（学習用）",["数理法","六親法","干合法","調候守護神","宿命の特殊星"]]];
+const OPEN0=["ひと目でわかるまとめ","3人の比較","命式","四柱推命の鑑定","性格・人物像","注意すべきこと"];
+function keyOf(h){const t=h.dataset.t||(h.dataset.t=h.firstChild.textContent.trim());return t.replace(/（.*$/,"").replace(/^\d+年の/,"年の");}
+const openMap=()=>get("uxOpen"+APP)||{};
+function setOpen(c,o,save){const h=c.querySelector(":scope>.uxh");if(!h)return;c.classList.toggle("uxclosed",!o);h.setAttribute("aria-expanded",o?"true":"false");if(save){const m=openMap();m[keyOf(h)]=o?1:0;put("uxOpen"+APP,m);}}
+const cards=()=>[...G("result").querySelectorAll(".card")].filter(c=>c.querySelector(":scope>.uxh"));
+function enhance(root){const m=openMap();root.querySelectorAll(".card").forEach(c=>{const h=c.querySelector(":scope>h2");if(!h||h.classList.contains("uxh"))return;
+  const k=keyOf(h);h.classList.add("uxh");h.tabIndex=0;h.setAttribute("role","button");if(DESC[k])h.append(el("span","uxdesc",DESC[k]));
+  const f=()=>{setOpen(c,c.classList.contains("uxclosed"),true);swipe();};
+  h.addEventListener("click",f);h.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();f();}});
+  setOpen(c,k in m?!!m[k]:(wide()||OPEN0.includes(k)),false);});}
+function allOpen(o){const m=openMap();cards().forEach(c=>{setOpen(c,o,false);m[keyOf(c.querySelector(".uxh"))]=o?1:0;});put("uxOpen"+APP,m);swipe();}
+function openBar(){const b=el("div","btns ux noprint");b.append(btn("すべて開く","btn",()=>allOpen(true)),btn("すべて閉じる","btn",()=>allOpen(false)),btn("もくじ","btn",openToc));return b;}
+function goCard(c){setOpen(c,true,false);swipe();setTimeout(()=>c.scrollIntoView({behavior:"smooth",block:"start"}),30);}
+
+/* ---------- ①：まとめカードと並べ替え ---------- */
+function tableCard(title,rows,note){const c=el("div","card uxsum"),h=el("h2","",title),t=el("table");c.append(h);
+  rows.forEach(r=>{const tr=el("tr"),th=el("th","",r[0]),td=el("td");td.append(el("b","",r[1]));if(r[2]){td.append(D.createElement("br"),D.createTextNode(r[2]));}
+    if(r[3]){td.append(btn("くわしく","go2 noprint",()=>{const x=cards().find(q=>keyOf(q.querySelector(".uxh"))===r[3]);if(x)goCard(x);}));}tr.append(th,td);t.append(tr);});
+  c.append(t);if(note)c.append(el("p","hint",note));return c;}
+function gogyoOf(r){const g={"木":0,"火":0,"土":0,"金":0,"水":0};[r.day,r.month,r.year].forEach(c=>{g[ELEM_STEM[c.stem]]++;g[ELEM_BRANCH[c.branch]]++;});return g;}
+function daiunAt(r,y,m,d,t){const k0=kiunAge(kiunDays(y,m,d,r.daiun.forward)),a=t.getFullYear()-y-((t.getMonth()+1<m||(t.getMonth()+1===m&&t.getDate()<d))?1:0);let c=null;
+  r.daiun.runs.forEach((rn,i)=>{const st=i?k0+10*(i-1):0,en=k0+10*i-1;if(a>=st&&a<=en)c={rn,st,en,i};});return c;}
+const daiunTxt=(r,c)=>c?c.rn.kanshi+"（"+c.st+"〜"+c.en+"歳）":"―";
+function summary1(){
+  const p=readSlot(0),y=adOf(p),r=compute(y,p.bm,p.bd,p.bh,p.bmin||0,p.sex==="m"),T=today(),ki=KAN_INFO[r.dayStem];
+  const sy=monthBranchAndYear(T.getFullYear(),T.getMonth()+1,T.getDate()).solarYear,yi=yearIdx(sy),base=scBase(r),v5=voidBranches(r.dayStem,r.day.branch);
+  const yg=SC_TSU_GRP[tsuhen(r.dayStem,yi%10)],nt=nextYearTcs(v5,T),nowT=v5.includes(yi%12),dn=daiunAt(r,y,p.bm,p.bd,T);
+  const g=gogyoOf(r),sg=zentaiShugoshin(g).list,ks=zentaiKishin(g,sg).list;
+  const ty=+G("ty").value||T.getFullYear(),tm=+G("tm").value||6,td=+G("td").value||15,mb=monthBranchAndYear(ty,tm,td);
+  const ye=houiEval(r.honmei,r.getsumei,honmei(mb.solarYear),yearIdx(mb.solarYear)%12),me=houiEval(r.honmei,r.getsumei,monthChartCentral(mb.solarYear,mb.branch),BRANCHES.indexOf(mb.branch));
+  const ok=DIRS.filter(n=>ye.find(x=>x.dir===n).kichi&&me.find(x=>x.dir===n).kichi);
+  const c=tableCard("ひと目でわかるまとめ",[
+    ["生まれ持った性質",ki.n+"・"+ki.img,ki.c,"性格・人物像"],
+    ["本命星",STAR[r.honmei],STAR_INFO[r.honmei].c,"九星気学"],
+    ["中心の星",r.sanmei.chuo,MAIN_INFO[r.sanmei.chuo],"陽占"],
+    ["今年の運",kanshi(yi)+"年（"+(sy+1)+"年2月"+(termDay(sy+1,"立春")-1)+"日まで）",scYearSummary(yg,base.strength)+"。","四柱推命の鑑定"],
+    ["今の10年運",dn?daiunTxt(r,dn):"―",dn?TSU_INFO[tsuhen(r.dayStem,dn.rn.stem)]:"","大運"],
+    ["天中殺",tenchusatsuName(r.dayStem,r.day.branch),nt?(nowT?"今は年の天中殺の期間です。":"次の年の天中殺：")+nt.s+"〜"+nt.e:"","天中殺"],
+    ["味方の五行",sg.length?sg.join("・"):"大きなかたよりなし",ks.length?"「やりすぎ注意」の五行（忌神）："+ks.join("・"):"","命式"],
+    ["吉方位",ok.length?ok.join("・"):"年・月ともに吉の方位はなし",ty+"/"+tm+"/"+td+" の年盤・月盤で見たもの","吉方位"]
+  ],"言葉の意味は、上の「用語」で調べられます。結果は学習の参考です。");
+  const who=el("p","",(p.name?p.name+"さん　":"")+pText(p)+"・"+(p.sex==="m"?"男性":"女性"));who.style.cssText="font-weight:bold;margin:0 0 10px";c.querySelector("h2").after(who);return c;}
+function arrange1(){const R=G("result"),by={};[...R.children].forEach(c=>{const h=c.querySelector(":scope>h2");if(h)by[keyOf(h)]=c;});
+  R.prepend(openBar());GROUPS.forEach(g=>{const have=g[1].filter(k=>by[k]);if(!have.length)return;R.append(el("h3","uxgroup ux",g[0]));have.forEach(k=>{R.append(by[k]);delete by[k];});});
+  Object.values(by).forEach(c=>R.append(c));}
+
+/* ---------- ②：比較表 ---------- */
+function arrange2(){const R=G("result"),cols=[...R.querySelectorAll(".kcol")],ps=SLOTS.map((_,i)=>readSlot(i)),use=[];const ty=+G("ty").value;
+  cols.forEach((c,i)=>{const p=ps[i];if(!p.by&&!p.bm&&!p.bd){c.remove();return;}
+    const k=c.querySelector(".khead");if(p.name)k.textContent=p.name+"　"+k.textContent;
+    if(p.by&&p.bm&&p.bd&&!c.querySelector(':scope>.card>p[style*="b0393f"]')&&validDate(p))use.push([p,i]);});
+  const n=R.querySelectorAll(".kcol").length;if(wide())R.querySelector(".grid3").style.gridTemplateColumns="repeat("+Math.max(1,n)+",minmax(0,1fr))";
+  if(use.length>1){const mk=use.map(([p,i])=>{const y=adOf(p),r=compute(y,p.bm,p.bd,p.bh,p.bmin||0,p.sex==="m"),g=gogyoOf(r),s=zentaiShugoshin(g).list,yi=yearIdx(ty);
+      return [p.name||SLOTS[i][3],KAN_INFO[r.dayStem].n,r.day.k,STAR[r.honmei],STAR[r.getsumei],r.sanmei.chuo,tenchusatsuName(r.dayStem,r.day.branch),Object.entries(g).map(e=>e[0]+e[1]).join(" "),s.join("・")||"かたより少なめ",daiunTxt(r,daiunAt(r,y,p.bm,p.bd,today())),tsuhen(r.dayStem,yi%10)+(voidBranches(r.dayStem,r.day.branch).includes(yi%12)?"（年の天中殺）":"")];});
+    const lab=["","日主","日の干支","本命星","月命星","中心の星","天中殺","五行の数","守護神","今の10年運",ty+"年の星"],c=el("div","card"),t=el("table"),w=el("div","uxcmp");
+    lab.forEach((l,k)=>{const tr=el("tr");tr.append(el("th","",l));mk.forEach(m=>tr.append(el(k?"td":"th","",m[k])));t.append(tr);});
+    c.append(el("h2","","3人の比較"));if(use.length===2)c.querySelector("h2").firstChild.textContent="2人の比較";c.querySelector("h2").dataset.t="3人の比較";w.append(t);c.append(w);R.prepend(c);}
+  R.prepend(openBar());}
+
+/* ---------- 機能の切り替え（①） ---------- */
+const TABS=[["鑑定結果",["result"]],["今日の運勢",["today"]],["相性",["compat"]],["吉方位・時期",["consult","consultday"]],["住所から方位",["houiOut"]]];
+let tabNow=0;
+function buildTabs(){const W=D.querySelector(".wrap"),bar=el("div","uxtabs ux noprint");formCard.after(bar);
+  TABS.forEach((t,i)=>{let e=G(t[1][0]);t.els=t[1].map(G);while(i&&(e=e.previousElementSibling)){if(e.classList.contains("card")&&e!==formCard){t.els.push(e);break;}}
+    bar.append(btn(t[0],"",()=>{showTab(i);if(i===1&&readNow().length&&!G("today").innerText.trim())quietly(()=>todayFortune());}));});
+  showTab(0);}
+function showTab(i){tabNow=i;TABS.forEach((t,k)=>t.els.forEach(e=>e.classList.toggle("uxhide",k!==i)));D.querySelectorAll(".uxtabs button").forEach((b,k)=>{b.classList.toggle("on",k===i);b.setAttribute("aria-pressed",k===i?"true":"false");});swipe();}
+
+/* ---------- 鑑定ボタンを包む（①②） ---------- */
+function wrapRun(){const nm=APP===1?"run":"run3",orig=window[nm];let prev="";
+  window[nm]=function(auto){
+    const n=APP===1?1:3;let filled=0;
+    for(let i=0;i<n;i++){const o=G("uxo"+i);if(o.dataset.err){formOpen(true);alert(SLOTS[i][3]+"："+o.dataset.err);return;}if(G("uxv"+i).value||G("m"+SLOTS[i][0]).value||G("d"+SLOTS[i][0]).value)filled++;}
+    if(!filled){alert("生年月日を入力してください");return;}
+    const R=G("result"),before=R.firstChild;quietly(orig);
+    if(R.firstChild===before)return; // 入力エラーで止まったとき
+    const now=JSON.stringify(SLOTS.slice(0,n).map((_,i)=>readSlot(i)));
+    if(prev&&prev!==now)["compat","consult","consultday","today","houiOut"].forEach(k=>{if(G(k))G(k).innerHTML="";});prev=now;
+    if(APP===1){R.prepend(summary1());arrange1();showTab(0);}else arrange2();
+    enhance(R);swipe();if(!skipSave)put("uxLast"+APP,SLOTS.map((_,i)=>readSlot(i)));
+    formLine();const bad=APP===2&&!!R.querySelector('.kcol>.card>p.muted:only-child,.kcol>.card>p[style*="b0393f"]:only-child');formOpen(bad);
+    if(auto!==true)R.scrollIntoView({behavior:"smooth"});};
+  if(APP===1){const c0=window.compat;window.compat=function(){if(G("uxo1").dataset.err){alert("お相手："+G("uxo1").dataset.err);return;}
+    const bad=!readNow().length||!G("y").value;if(bad)formOpen(true);c0();if(!skipSave&&!bad)put("uxLast1",[readSlot(0),readSlot(1)]);};}}
+
+/* ---------- 横に長い表・図 ---------- */
+function swipe(){D.querySelectorAll(".scrollx,#chartwrap,.uxcmp,.card,.card div[style*='overflow-x']").forEach(e=>{
+  const ov=getComputedStyle(e).overflowX,on=(ov==="auto"||ov==="scroll")&&e.clientWidth>0&&e.scrollWidth>e.clientWidth+8,p=e.previousElementSibling,has=p&&p.classList.contains("uxswipe");
+  if(e.classList.contains("card"))return;
+  if(on&&!has)e.before(el("p","uxswipe noprint","← 横に動かせます →"));else if(!on&&has&&e.clientWidth>0)p.remove();});}
+
+/* ---------- もくじ・用語・使い方 ---------- */
+function openToc(){dlg("もくじ",bd=>{const L=el("div","toc");bd.append(L);const add=(t,s,f)=>{const b=btn(t,"",()=>{closeDlg();f();});if(s)b.append(el("small","",s));L.append(b);};
+  if(APP<=2){if(!cards().length){L.append(el("p","","鑑定すると、ここに項目がならびます。"));return;}
+    if(APP===2)G("result").querySelectorAll(".khead").forEach(k=>add("▼ "+k.textContent,"この人の先頭へ",()=>k.scrollIntoView({behavior:"smooth"})));
+    if(APP===2){const c=cards()[0];if(c&&keyOf(c.querySelector(".uxh"))==="3人の比較")L.prepend(btn("比較表","",()=>{closeDlg();goCard(c);}));
+      const k0=G("result").querySelector(".kcol");if(!k0)return;L.append(el("h3","","項目（先頭の人）"));k0.querySelectorAll(".card>.uxh").forEach(h=>add(h.dataset.t,DESC[keyOf(h)],()=>goCard(h.parentElement)));return;}
+    [...G("result").children].forEach(e=>{if(e.classList.contains("uxgroup"))L.append(el("h3","",e.textContent));else if(e.classList.contains("card")){const h=e.querySelector(".uxh");if(h)add(h.dataset.t,DESC[keyOf(h)],()=>{showTab(0);goCard(e);});}});return;}
+  if(APP===5&&getComputedStyle(G("sheet")).display==="none"){L.append(el("p","","診断すると、ここに項目がならびます。"));return;}
+  add("入力欄","",()=>window.scrollTo({top:0,behavior:"smooth"}));
+  G("sheet").querySelectorAll(APP===5?".summary>h4:first-child,section>h3":"section>h2").forEach(h=>add(h.textContent.replace(/（[\s　]*）/,""),"",()=>h.scrollIntoView({behavior:"smooth"})));});}
+function openGloss(){dlg("用語",bd=>{const s=el("input"),l=el("div");s.type="search";s.placeholder="言葉を入れてさがす（例：守護神）";s.setAttribute("aria-label","用語をさがす");bd.append(s,l);
+  const kana=t=>t.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).toLowerCase();
+  const draw=()=>{l.innerHTML="";const q=kana(s.value.trim()),hit=GLOSS.filter(g=>!q||kana(g[1]+g[2]).includes(q));if(!hit.length){l.append(el("p","","見つかりませんでした。短い言葉でためしてください。"));return;}
+    let cat="",dl;hit.forEach(g=>{if(g[0]!==cat){cat=g[0];l.append(el("h3","",cat));dl=el("dl");l.append(dl);}dl.append(el("dt","",g[1]),el("dd","",g[2]));});};
+  s.addEventListener("input",draw);draw();});}
+const HELP=[["① 1人を鑑定","1人をくわしく見ます。今日の運勢・相性・引っ越しや旅行の方位もここです。"],["② 3人を比較","家族など、3人までをならべて比べます。"],["③ 命式シート","手書きの用紙と同じ形の命式表。学習や記録、印刷に。"],["④ 運の流れ","前3年と先4年の運を、図と表で見ます。"],["⑤ 相性メモ","2人の相性を、理由つきで見ます。友人・伴侶・仕事・親子に対応。"]];
+function openHelp(){dlg("使い方",bd=>{bd.append(el("h3","","5つのアプリの使い分け"));const dl=el("dl");HELP.forEach((h,i)=>dl.append(el("dt","",h[0]+(i+1===APP?"（いまここ）":"")),el("dd","",h[1])));bd.append(dl);
+  const sec=(t,a)=>{bd.append(el("h3","",t));const u=el("ul");a.forEach(x=>u.append(el("li","",x)));bd.append(u);};
+  sec("基本の流れ",["名前と生年月日を入れます。昭和・平成などの和暦でも入れられます。","よく見る人は「名簿に登録」しておくと、次から選ぶだけです。","上のタブで別のアプリに移ると、いま見ている人を持っていきます。","結果は、見出しを押すと開け閉めできます。「もくじ」からも移れます。","残したい結果は、下の「PDFにする」で保存します。"]);
+  sec("知っておくとよいこと",["占いの1年は、立春（2月4日ごろ）に始まります。1月と2月はじめの生まれは、前の年の生まれとして計算します。","生まれた時刻が分からないときは、空欄のままで大丈夫です。","節入りの当日に生まれた人は、時刻に関係なく新しい月として計算します。"]);
+  sec("保存とプライバシー",["入力した内容と名簿は、この端末のブラウザの中だけに残ります。外へは送りません。","例外は「住所から方位」だけです。住所の検索のため、入れた住所を地図サービスに送ります。","ホーム画面のアイコンから開くと、アイコンごとに名簿が別になることがあります。そのときは「名簿」の「書き出す」「読み込む」で移せます。"]);
+  bd.append(el("p","uxnote","占いの結果は、個人の学習と参考のためのものです。大事なことは、現実の条件とあわせて決めてください。"));});}
+
+/* ---------- 上のタブ・下のボタン ---------- */
+function setFont(n){D.documentElement.style.fontSize=["","115%","130%"][n]||"";const b=G("uxfont");if(b)b.textContent="文字："+["標準","大","特大"][n];}
+function buildNav(){const N=G("uxnav"),i=el("div","in"),t=el("div","tabs"),o=el("div","tools");N.className="ux noprint";N.setAttribute("aria-label","アプリの切り替え");
+  APPS.forEach((a,k)=>{const l=el("a",k+1===APP?"on":"",a[0]);l.href=ROOT+a[1];if(k+1===APP)l.setAttribute("aria-current","page");l.addEventListener("click",()=>{const p=readNow();if(p.length)put("uxCarry",p,SS);});t.append(l);});
+  const f=btn("文字：標準","",()=>{const n=((get("uxFont")||0)+1)%3;put("uxFont",n);setFont(n);swipe();});f.id="uxfont";
+  o.append(btn("名簿","",openPeople),btn("用語","",openGloss),btn("使い方","",openHelp),f);i.append(t,o);N.append(i);
+  const B=el("div","ux noprint"),q=el("div","in");B.id="uxbar";q.append(btn("もくじ","",openToc),btn("上へ","",()=>window.scrollTo({top:0,behavior:"smooth"})),btn("印刷","pc",()=>typeof printResult==="function"?printResult():window.print()),btn("PDFにする","main",()=>window.pdfSave(PDF_CFG)));B.append(q);D.body.append(B);
+  setFont(get("uxFont")||0);}
+
+/* ---------- PDF：閉じている項目をどうするか選ぶ ---------- */
+function wrapPdf(){const orig=window.pdfSave;let busy=false;
+  const go=async(cfg,all)=>{if(busy)return;busy=true;const cl=APP<=2?cards().filter(c=>c.classList.contains("uxclosed")):[];
+    cl.forEach(c=>all?c.classList.remove("uxclosed"):c.classList.add("noprint"));
+    if(!all&&APP===1)D.querySelectorAll("#result>.uxgroup").forEach(g=>{let e=g.nextElementSibling,any=false;while(e&&!e.classList.contains("uxgroup")){if(!e.classList.contains("noprint"))any=true;e=e.nextElementSibling;}if(!any){g.classList.add("noprint");cl.push(g);}});
+    D.documentElement.classList.add("uxpdf");const fs=D.documentElement.style.fontSize;D.documentElement.style.fontSize="";
+    try{await orig(cfg);}finally{busy=false;cl.forEach(c=>{c.classList.remove("noprint");if(all)c.classList.add("uxclosed");});D.documentElement.classList.remove("uxpdf");D.documentElement.style.fontSize=fs;}};
+  window.pdfSave=function(cfg){const n=APP<=2&&(APP===2||tabNow===0)?cards().filter(c=>c.classList.contains("uxclosed")).length:0;
+    if(!n)return go(cfg,false);
+    dlg("PDFに入れる範囲",bd=>{bd.append(el("p","","閉じている項目が"+n+"個あります。"));const b=el("div","btns");b.append(btn("開いている項目だけ","btn main",()=>{closeDlg();go(cfg,false);}),btn("すべて入れる（枚数が多くなります）","btn",()=>{closeDlg();go(cfg,true);}));bd.append(b);});};}
+
+/* ---------- ①の「調べる日」 ---------- */
+function setDates(){const t=today(),y=t.getFullYear(),m=t.getMonth()+1,d=t.getDate(),s=(id,x)=>{if(G(id))G(id).value=x;};
+  if(APP===1){s("ty",y);s("tm",m);s("td",d);s("cy",y);s("cmo",m);s("cdd",d);}
+  if(APP===2)s("ty",monthBranchAndYear(y,m,d).solarYear);}
+
+/* ---------- ③④の追加 ---------- */
+function native(){
+  if(APP===4){const b=btn("名簿に登録","sub",()=>savePerson(core(gatherInput())));G("btnImportAll").before(b,D.createTextNode(" "));}
+  if(APP===3){const k=G("kinyu"),note=el("p","uxnote noprint");note.id="uxold";
+    const chk=()=>{const n=autoTy(iso(today())),old=G("tyAuto").checked&&k.value&&G("by").value&&autoTy(k.value)!==n;note.classList.toggle("uxhide",!old);if(old){note.innerHTML="";note.append("記入日が"+k.value.replace(/-/g,"/")+"のままなので、"+autoTy(k.value)+"年の運を表示しています。 ",btn("今日の日付にする","sub",setT));}};
+    const setT=()=>{k.value=iso(today());if(G("by").value)run();chk();};
+    k.closest(".fld").after(btn("記入日を今日に","sub",setT));G("panel").append(note);k.addEventListener("change",chk);G("btnRun").addEventListener("click",chk);G("people").addEventListener("change",chk);G("tyAuto").addEventListener("change",chk);chk();}
+  const show=()=>{swipe();const c=G("chartwrap");if(c)c.scrollLeft=c.scrollWidth;};
+  G("btnRun").addEventListener("click",()=>{show();if(/^作成しました/.test(G("msg").textContent))G("sheet").scrollIntoView({behavior:"smooth"});});G("people").addEventListener("change",show);show();}
+
+/* ---------- はじめ ---------- */
+buildNav();wrapPdf();
+D.querySelectorAll("input[type=number]").forEach(e=>{e.inputMode="numeric";});
+const carry=get("uxCarry",SS);del("uxCarry",SS);
+const C=Array.isArray(carry)?carry.filter(p=>p&&typeof p==="object"&&validDate(p)):[];
+if(APP<=2){buildForm();buildSlots();if(APP===1){buildTabs();G("uxtoday").addEventListener("click",()=>{setDates();toast("調べる日を今日にしました");});}wrapRun();setDates();
+  const last=get("uxLast"+APP);if(Array.isArray(last))last.forEach((p,i)=>{if(SLOTS[i]&&p&&typeof p==="object")writeSlot(i,p);});
+  if(C.length){C.slice(0,SLOTS.length).forEach((p,i)=>{if(!SLOTS[i])return;
+    if(APP===2&&C.length===1&&last&&last.some(q=>q&&q.by&&samePerson(q,p)))return;writeSlot(i,p);});}
+  if(SLOTS.slice(0,APP===1?1:3).some((_,i)=>{const p=readSlot(i);return p.by&&p.bm&&p.bd&&validDate(p)&&G("y"+SLOTS[i][0]).value;}))window[APP===1?"run":"run3"](true);}
+else if(APP===5){buildAisho();if(C[0])writeAisho("a",C[0]);if(C[1])writeAisho("b",C[1]);G("btnRun").addEventListener("click",()=>{if(G("msg").textContent==="診断しました")G("sheet").scrollIntoView({behavior:"smooth"});});if(C[1])quietly(()=>G("btnRun").click());}
+else{if(C[0])nativeUse(C[0]);native();}
+window.addEventListener("resize",()=>{clearTimeout(window._uxr);window._uxr=setTimeout(swipe,200);});
+})();
 </script>
 </body>
 </html>
